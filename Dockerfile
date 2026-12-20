@@ -14,7 +14,13 @@ data = urllib.request.urlopen(url).read()
 assert hashlib.sha256(data).hexdigest() == "be5d1a54604672110ec090fdb3a47904f8e742bbf0dbe193ccff85d33af3c5b7", "dcm2niix hash"
 open("/tmp/dcm2niix.tar.gz", "wb").write(data)
 PY
+# OpenJPEG v2.5.3 and zlib-ng 2.3.3 are fetched by git; pin them to full commit hashes (not tags)
+# so a moved tag cannot change the build. grep -q fails the build if the substitution misses.
 RUN mkdir /src && tar xzf /tmp/dcm2niix.tar.gz -C /src --strip-components=1 \
+    && sed -i 's/^set(OPENJPEG_TAG  v2.5.3)/set(OPENJPEG_TAG  210a8a5690d0da66f02d49420d7176a21ef409dc)/' /src/SuperBuild/External-OPENJPEG.cmake \
+    && sed -i 's/^set(ZLIBNG_TAG 2.3.3)/set(ZLIBNG_TAG 12731092979c6d07f42da27da673a9f6c7b13586)/' /src/SuperBuild/External-ZLIBNG.cmake \
+    && grep -q 210a8a5690d0da66f02d49420d7176a21ef409dc /src/SuperBuild/External-OPENJPEG.cmake \
+    && grep -q 12731092979c6d07f42da27da673a9f6c7b13586 /src/SuperBuild/External-ZLIBNG.cmake \
     && cmake -S /src -B /build -DCMAKE_BUILD_TYPE=Release \
          -DZLIB_IMPLEMENTATION=zlib-ng -DUSE_JPEGLS=ON -DUSE_OPENJPEG=GitHub \
     && cmake --build /build -j4 \

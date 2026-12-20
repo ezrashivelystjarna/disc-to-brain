@@ -2,7 +2,7 @@
 
 Runs inside the pipeline image:
   docker run --rm --network none -v <disc>:/in:ro -v <weights>:/weights:ro -v <pipeline out>:/pipe:ro
-     -v <out>:/out -v <repo>/scripts:/s:ro dtb-p0-pipeline-dev python /s/compare_full.py
+     -v <out>:/out -v <repo>/scripts:/s:ro dtb-p0-pipeline python /s/compare_full.py
 (entrypoint overridden with --entrypoint python). Writes /out/compare.json. Also usable with
 --nifti A --ref B to compare two label maps only (the off-centre test).
 For education and display only. Not a medical device. Not for diagnosis or treatment.
