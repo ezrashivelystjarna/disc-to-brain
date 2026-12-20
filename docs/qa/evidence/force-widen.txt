@@ -1,0 +1,4 @@
+  brain found; box [124, 181, 137] voxels of [146, 256, 256]
+  brain touches the box on 1 side(s); widening by 16 mm and trying again
+widened 1 attempts [([11, 48, 62], [135, 229, 199]), ([11, 48, 46], [135, 229, 199])]
+brain voxels 1223807 reference 1229246

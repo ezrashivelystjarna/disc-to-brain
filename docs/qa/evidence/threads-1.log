@@ -1,0 +1,9 @@
+For education and display only. Not a medical device. Not for diagnosis or treatment.
+Finding the T1 scan on the disc...
+  chose series 2: T1_MPRAGE_SAG_PRE (146 images)
+  scan is [146, 256, 256] voxels
+Labelling the brain (this takes a minute or two)...
+  brain found; box [146, 221, 177] voxels of [146, 256, 256]
+Done: /out/labels.nii.gz
+TIMING {"series_s": 0.58, "convert_s": 2.11, "segment_s": 136.88, "write_s": 0.1, "total_s": 139.67}
+MEASURE {"maxrss_mb": 4784, "cgroup_peak_mb": 4668}

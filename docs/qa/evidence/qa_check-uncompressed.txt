@@ -1,0 +1,12 @@
+PASS shape equal (146, 256, 256) vs (146, 256, 256)
+PASS spacing equal [1.2 1.  1. ] vs [1.2 1.  1. ]
+PASS axis codes equal ('R', 'A', 'S') vs ('R', 'A', 'S')
+PASS affine equal max diff 3.10e-06
+PASS voxel centres coincide in world mm max 4.49e-04 mm
+PASS dtype integer int16
+PASS labels subset of labels.json extra=[] n_present=33
+PASS no lesion classes in labels.json 
+PASS left structures lie at lower world x (left) than their right twins 14 pairs, bad=[]
+PASS mean intensity under labels > 2x mean of unlabelled voxels 211 vs 29
+voxel volume mm3 1.2 mesh-label volume cm3 1151.4 total labelled cm3 1475.1
+OVERALL PASS

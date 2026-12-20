@@ -1,0 +1,7 @@
+watertight True winding_consistent True volume>0 True bodies 1
+stl cm3 1158.9 | non-CSF labelled voxels cm3 1151.4 diff % 0.65
+excluding ventricles cm3 1135.6 diff % 2.05
+mesh bounds [[-75.3, -82.9, -77.2], [61.5, 90.0, 62.8]]
+label centre bounds [[-74.7, -83.4, -76.7], [60.9, 89.6, 62.3]]
+centroid mesh [-6.9, -2.0, 0.4] centroid labels [-7.0, -2.0, 0.4]
+OVERALL PASS

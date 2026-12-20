@@ -1,0 +1,4 @@
+For education and display only. Not a medical device. Not for diagnosis or treatment.
+Downloading the model weights (about 53 MB)...
+Weights saved and checked: /weights/synthseg_model_weights.pth
+TIMING {"weights_fetch_s": 4.18}

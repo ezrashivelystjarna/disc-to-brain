@@ -1,0 +1,8 @@
+For education and display only. Not a medical device. Not for diagnosis or treatment.
+Finding the T1 scan on the disc...
+  scan is [146, 256, 169] voxels
+Labelling the brain (this takes a minute or two)...
+  brain found; box [146, 219, 125] voxels of [146, 256, 169]
+Done: /out/labels.nii.gz
+TIMING {"segment_s": 38.89, "write_s": 0.04, "total_s": 39.03}
+MEASURE {"maxrss_mb": 3203, "cgroup_peak_mb": 3084}

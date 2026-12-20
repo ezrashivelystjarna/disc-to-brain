@@ -1,0 +1,1 @@
+{"seconds": 74.0, "mean_dice": 0.9725, "min_dice": 0.9272, "below_0_95": {"24": 0.9272, "26": 0.9475}, "n_labels": 32, "voxels_differ": 60009, "brain_voxels": 1221390, "maxrss_mb": 14618, "cgroup_peak_mb": 14523}

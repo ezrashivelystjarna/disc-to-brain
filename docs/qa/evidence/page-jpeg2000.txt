@@ -1,0 +1,8 @@
+PASS disclaimer exact
+PASS file opened 
+timings {"load_ms":32.09999996423721,"parse_ms":0.10000002384185791,"mesh_ms":1048.9000000357628,"first_frame_ms":119.89999997615814} triangles 1428740
+canvas 1200 670 variance 2769.4
+PASS canvas not blank
+PASS download brain.stl
+PASS no outside requests (6 seen)
+PASS no page/console errors 
