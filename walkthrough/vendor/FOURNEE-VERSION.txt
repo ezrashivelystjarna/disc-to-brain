@@ -1,0 +1,3 @@
+fournee commit 6ec446e (full: 6ec446ecea9333d9d49769c4a637c4427b798278)
+copied unmodified from C:/dev/GitHub/fournee: frosting/dist/frosting.css, fontdant/dist/fontdant.css, fontdant/dist/fontdant-fonts.css, fontdant/fonts/{inter,jetbrains-mono}/*.woff2
+note: the fournee working tree had an uncommitted .gitignore change; none of the copied files were modified

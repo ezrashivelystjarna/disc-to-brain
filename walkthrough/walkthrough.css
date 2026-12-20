@@ -1,0 +1,15 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+html, body { margin: 0; }
+body { background: var(--fr-bg); color: var(--fr-text); font-family: var(--fd-face-text); line-height: 1.55; }
+header, main, footer { max-width: 46rem; margin: 0 auto; padding: 1rem 1.25rem; }
+header { border-bottom: 1px solid var(--fr-border); }
+footer { border-top: 1px solid var(--fr-border); margin-top: 2rem; }
+h1, h2, h3 { margin: 1.5rem 0 0.5rem; }
+section { padding: 0.5rem 0 1rem; border-bottom: 1px solid var(--fr-border); }
+a { color: var(--fr-accent-text); }
+nav ol { padding-left: 1.25rem; }
+figure { margin: 1rem 0; }
+figure img { max-width: 100%; height: auto; background: var(--fr-surface); border: 1px solid var(--fr-border); border-radius: 6px; }
+figcaption { color: var(--fr-text-secondary); }
+.note { background: var(--fr-surface); border: 1px solid var(--fr-border-strong); border-radius: 6px; padding: 0.75rem 1rem; margin: 1rem 0; }
+.problem { border-left: 4px solid var(--fr-accent); padding-left: 1rem; }
