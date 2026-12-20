@@ -1,0 +1,236 @@
+{
+ "disclaimer": "For education and display only. Not a medical device. Not for diagnosis or treatment.",
+ "route": "DIPY PyTorch port of SynthSeg (dipy commit e602708dabfa30ba154ec176d862b6f1b50f3055)",
+ "labels": [
+  {
+   "id": 0,
+   "name": "background",
+   "group": "background",
+   "mesh": false
+  },
+  {
+   "id": 2,
+   "name": "left cerebral white matter",
+   "group": "cerebrum",
+   "mesh": true
+  },
+  {
+   "id": 3,
+   "name": "left cerebral cortex",
+   "group": "cerebrum",
+   "mesh": true
+  },
+  {
+   "id": 4,
+   "name": "left lateral ventricle",
+   "group": "ventricle",
+   "mesh": true
+  },
+  {
+   "id": 5,
+   "name": "left inferior lateral ventricle",
+   "group": "ventricle",
+   "mesh": true
+  },
+  {
+   "id": 7,
+   "name": "left cerebellum white matter",
+   "group": "cerebellum",
+   "mesh": true
+  },
+  {
+   "id": 8,
+   "name": "left cerebellum cortex",
+   "group": "cerebellum",
+   "mesh": true
+  },
+  {
+   "id": 10,
+   "name": "left thalamus",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 11,
+   "name": "left caudate",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 12,
+   "name": "left putamen",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 13,
+   "name": "left pallidum",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 14,
+   "name": "third ventricle",
+   "group": "ventricle",
+   "mesh": true
+  },
+  {
+   "id": 15,
+   "name": "fourth ventricle",
+   "group": "ventricle",
+   "mesh": true
+  },
+  {
+   "id": 16,
+   "name": "brainstem",
+   "group": "brainstem",
+   "mesh": true
+  },
+  {
+   "id": 17,
+   "name": "left hippocampus",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 18,
+   "name": "left amygdala",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 24,
+   "name": "cerebrospinal fluid outside the ventricles",
+   "group": "csf",
+   "mesh": false
+  },
+  {
+   "id": 26,
+   "name": "left nucleus accumbens",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 28,
+   "name": "left ventral diencephalon",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 41,
+   "name": "right cerebral white matter",
+   "group": "cerebrum",
+   "mesh": true
+  },
+  {
+   "id": 42,
+   "name": "right cerebral cortex",
+   "group": "cerebrum",
+   "mesh": true
+  },
+  {
+   "id": 43,
+   "name": "right lateral ventricle",
+   "group": "ventricle",
+   "mesh": true
+  },
+  {
+   "id": 44,
+   "name": "right inferior lateral ventricle",
+   "group": "ventricle",
+   "mesh": true
+  },
+  {
+   "id": 46,
+   "name": "right cerebellum white matter",
+   "group": "cerebellum",
+   "mesh": true
+  },
+  {
+   "id": 47,
+   "name": "right cerebellum cortex",
+   "group": "cerebellum",
+   "mesh": true
+  },
+  {
+   "id": 49,
+   "name": "right thalamus",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 50,
+   "name": "right caudate",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 51,
+   "name": "right putamen",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 52,
+   "name": "right pallidum",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 53,
+   "name": "right hippocampus",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 54,
+   "name": "right amygdala",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 58,
+   "name": "right nucleus accumbens",
+   "group": "deep grey",
+   "mesh": true
+  },
+  {
+   "id": 60,
+   "name": "right ventral diencephalon",
+   "group": "deep grey",
+   "mesh": true
+  }
+ ],
+ "excluded_from_meshes": [
+  0,
+  24
+ ],
+ "brain_volume_labels": [
+  2,
+  3,
+  7,
+  8,
+  10,
+  11,
+  12,
+  13,
+  16,
+  17,
+  18,
+  26,
+  28,
+  41,
+  42,
+  46,
+  47,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  58,
+  60
+ ],
+ "lesion_classes": []
+}
