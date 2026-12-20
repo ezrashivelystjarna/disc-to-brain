@@ -1,0 +1,21 @@
+{
+ "provisional": true,
+ "note": "Provisional: other agents were using this machine while this ran. Software WebGL (SwiftShader), headless Chrome. Process affinity mask 0xF (4 logical processors) set by tests/run-4core.ps1 before Chrome started; os.cpus() still lists all.",
+ "logical_processors_visible": 24,
+ "four_core_run": true,
+ "timings_ms": {
+  "load_ms": 34,
+  "parse_ms": 0,
+  "mesh_ms": 1146,
+  "first_frame_ms": 140,
+  "export_ms": 75
+ },
+ "stl_bytes": 79199684,
+ "triangles": 1583992,
+ "stl_volume_mm3": 1153586.3788731021,
+ "voxel_volume_all_non_csf_mm3": 1147337,
+ "brain_volume_labels_voxel_mm3": 1131491,
+ "diff_vs_all_non_csf_pct": 0.5446855521178289,
+ "requests_seen": 6,
+ "requests_outside_page": 0
+}
