@@ -157,6 +157,7 @@ def cmd_process(args):
 
     report = {"notice": NOT_FOR_DIAGNOSIS, "input": info, "shape": list(labels.shape),
               "labels_present": sorted(int(v) for v in np.unique(labels)), "locate": rep,
+              "brain_touches_scan_edge": rep["brain_touches_scan_edge"],
               "threads": args.threads, "timings": timings, "memory": memory_report()}
     (out / "report.json").write_text(json.dumps(report, indent=1))
     say(f"Done: {out / 'labels.nii.gz'}")

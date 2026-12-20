@@ -1,0 +1,14 @@
+For education and display only. Not a medical device. Not for diagnosis or treatment.
+
+== disc: uncompressed (memory 6g, fresh container, no hints)
+['  brain found; box [146, 221, 177] voxels of [146, 256, 256]', 'Done: /out/labels.nii.gz', 'TIMING {"series_s": 0.48, "convert_s": 2.24, "segment_s": 57.48, "write_s": 0.1, "total_s": 60.3}', 'MEASURE {"maxrss_mb": 4702, "cgroup_peak_mb": 4586}']
+   peak memory: cgroup 4586 MB, max RSS 4702 MB; box widened 0x; total 60.3 s
+
+== disc: jpeg2000 (memory 6g, fresh container, no hints)
+['  brain found; box [146, 221, 177] voxels of [146, 256, 256]', 'Done: /out/labels.nii.gz', 'TIMING {"series_s": 0.53, "convert_s": 3.27, "segment_s": 57.35, "write_s": 0.09, "total_s": 61.23}', 'MEASURE {"maxrss_mb": 4812, "cgroup_peak_mb": 4697}']
+   peak memory: cgroup 4697 MB, max RSS 4812 MB; box widened 0x; total 61.23 s
+
+label maps identical across the two discs: True
+
+ALL CHECKS PASSED
+For education and display only. Not a medical device. Not for diagnosis or treatment.

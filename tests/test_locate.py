@@ -46,3 +46,34 @@ def test_resample_world_keeps_extent():
     vol, origin = locate.resample_world(np.ones((50, 60, 70), np.float32), aff, 2.0)
     assert np.allclose(origin, 0)
     assert vol.shape == (31, 31, 36)
+
+
+def test_band_width_follows_spacing():
+    assert locate.band_voxels((1.0, 1.2, 3.0)) == [3, 3, 1]
+    assert locate.band_voxels((0.5, 5.0, 1.0))[0] == 6 and locate.band_voxels((0.5, 5.0, 1.0))[1] == 1
+
+
+def test_scan_edge_label_one_voxel_short_is_caught():
+    # the QA case: labels stop one voxel before the last slice
+    lab = np.zeros((20, 20, 20), int)
+    lab[5:10, 5:10, 18] = 1
+    assert locate.scan_edge_faces(lab, (1.0, 1.0, 1.0)) == [(2, 1)]
+    # same labels, but 5 mm voxels: band is one voxel, last slice only, so no hit at index 18
+    assert locate.scan_edge_faces(lab, (5.0, 5.0, 5.0)) == []
+
+
+def test_scan_edge_clear_brain_gives_no_warning():
+    lab = np.zeros((30, 30, 30), int)
+    lab[10:20, 10:20, 10:20] = 1  # well away from every edge
+    assert locate.scan_edge_faces(lab, (1.0, 1.0, 1.0)) == []
+
+
+def test_box_face_band_and_scan_edge_exclusion():
+    lab = np.zeros((20, 20, 20), int)
+    lab[10, 10, 18] = 1  # 1 voxel from the high-z face of the box
+    shape = (100, 100, 100)
+    assert locate.touched_faces(lab, np.array([5, 5, 5]), np.array([25, 25, 25]), shape) == [(2, 1)]
+    # the box face is the scan edge: not a widening case
+    assert locate.touched_faces(lab, np.array([5, 5, 5]), np.array([25, 25, 20]), (50, 50, 20)) == []
+    # 1.5 mm voxels: band is 2 voxels, still caught
+    assert locate.touched_faces(lab, np.array([5, 5, 5]), np.array([25, 25, 25]), shape, (1.5, 1.5, 1.5)) == [(2, 1)]

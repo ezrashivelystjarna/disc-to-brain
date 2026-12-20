@@ -25,6 +25,7 @@ MAX_WIDEN = 4
 MEM_BASE_MB = 700.0
 MEM_PER_VOXEL_B = 560.0
 MEM_FRACTION = 0.92
+BAND_MM = 3.0  # how close to a scan edge or box face a label counts as touching it
 
 
 class StopRun(Exception):
@@ -130,17 +131,39 @@ def estimate_mb(shape, affine):
     return MEM_BASE_MB + MEM_PER_VOXEL_B * float(np.prod(padded)) / 1e6
 
 
-def touched_faces(labels, lo, hi, shape):
-    """Faces of the box with a labelled voxel on them that are not also the scan's edge."""
+def band_voxels(voxsize):
+    """Width of the edge band in voxels along each axis, about BAND_MM, at least 1."""
+    return [max(1, int(np.ceil(BAND_MM / v))) for v in voxsize]
+
+
+def band_has_labels(labels, ax, side, width):
+    """True if any label lies in the `width` voxels at the low (0) or high (1) end of `ax`."""
+    n = labels.shape[ax]
+    idx = range(0, min(width, n)) if side == 0 else range(max(n - width, 0), n)
+    return bool(np.any(np.take(labels, list(idx), axis=ax) > 0))
+
+
+def touched_faces(labels, lo, hi, shape, voxsize=(1.0, 1.0, 1.0)):
+    """Faces of the box with a label within BAND_MM of them that are not also the scan's edge.
+
+    SynthSeg's labels can stop a voxel or two short of the cut, so the exact last slice is
+    not enough: a band of about 3 mm is tested instead, whatever the voxel spacing.
+    """
+    width = band_voxels(voxsize)
     out = []
     for ax in range(3):
-        first = np.take(labels, 0, axis=ax)
-        last = np.take(labels, labels.shape[ax] - 1, axis=ax)
-        if lo[ax] > 0 and np.any(first > 0):
+        if lo[ax] > 0 and band_has_labels(labels, ax, 0, width[ax]):
             out.append((ax, 0))
-        if hi[ax] < shape[ax] and np.any(last > 0):
+        if hi[ax] < shape[ax] and band_has_labels(labels, ax, 1, width[ax]):
             out.append((ax, 1))
     return out
+
+
+def scan_edge_faces(labels, voxsize):
+    """Scan edges (axis, side) with a label within BAND_MM of them: the scan itself cuts the brain."""
+    width = band_voxels(voxsize)
+    return [(ax, side) for ax in range(3) for side in (0, 1)
+            if band_has_labels(labels, ax, side, width[ax])]
 
 
 def segment_scan(net, data, affine, log=print):
@@ -169,17 +192,19 @@ def segment_scan(net, data, affine, log=print):
         sub = np.ascontiguousarray(data[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]])
         labels, label_dict = segment.predict(net, sub, sub_aff)
         del sub
-        faces = touched_faces(labels, lo, hi, shape)
+        faces = touched_faces(labels, lo, hi, shape, voxsize)
         if not faces:
             full = np.zeros(shape, dtype=np.int32)
             full[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]] = labels
             report["box"] = {"lo": lo.tolist(), "hi": hi.tolist()}
             report["widened"] = attempt
-            edge = [(ax, s) for ax in range(3) for s, i in ((0, 0), (1, shape[ax] - 1))
-                    if np.any(np.take(full, i, axis=ax) > 0)]
+            edge = scan_edge_faces(full, voxsize)
             report["brain_touches_scan_edge"] = bool(edge)
             if edge:
-                log("  note: the brain reaches the edge of the scan itself, so part of it may be outside the scan")
+                names = ["left/right", "front/back", "top/bottom"]
+                log("  WARNING: the scan itself cuts through the brain (within "
+                    f"{BAND_MM:.0f} mm of the scan edge, {', '.join(sorted({names[a] for a, _ in edge}))}). "
+                    "Part of the brain is outside the scan, so the result is incomplete.")
             return full, label_dict, report
         if attempt == MAX_WIDEN:
             break
