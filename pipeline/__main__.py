@@ -11,15 +11,15 @@ import argparse
 import hashlib
 import json
 import os
-import resource
 import sys
 import tempfile
 import time
 import urllib.request
 from pathlib import Path
 
-from . import NOT_FOR_DIAGNOSIS
+from . import NOT_FOR_DIAGNOSIS, package
 
+EXIT_WEIGHTS, EXIT_STOP, EXIT_NO_DICOM, EXIT_NO_T1, EXIT_DISK, EXIT_MEMORY = 2, 3, 4, 5, 6, 7
 WEIGHTS_NAME = "synthseg_model_weights.pth"
 WEIGHTS_URL = "https://ndownloader.figshare.com/files/60274412"
 WEIGHTS_MD5 = "83d54a150410bdc1f04d70a84ff8f1ee"
@@ -47,6 +47,10 @@ def weights_ok(path):
 
 
 def memory_report():
+    try:
+        import resource
+    except ImportError:
+        return {"maxrss_mb": None, "cgroup_peak_mb": None}
     rss = max(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
               resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss)
     peak = None
@@ -80,6 +84,12 @@ def cmd_fetch(args):
     return 0
 
 
+class NoScan(Exception):
+    def __init__(self, code, message):
+        super().__init__(message)
+        self.code = code
+
+
 def find_input(args):
     """Return (image, series info) from a DICOM folder, or from a NIfTI file (testing only)."""
     from . import convert, series
@@ -95,10 +105,11 @@ def find_input(args):
     pick = series.pick_t1(found)
     timings["series_s"] = round(time.time() - t, 2)
     if pick is None:
+        if not found:
+            raise NoScan(EXIT_NO_DICOM, "No DICOM images were found at all.")
         listing = "\n".join(f"    series {s['number']}: {s['description'] or '(no name)'} ({len(s['files'])} images)"
                             for s in sorted(found.values(), key=lambda s: s["number"]))
-        raise SystemExit("No pre-contrast 3D T1 scan was found on this disc.\n"
-                         + ("  What is on it:\n" + listing if listing else "  No DICOM images were found at all."))
+        raise NoScan(EXIT_NO_T1, "No pre-contrast 3D T1 scan was found on this disc.\n  What is on it:\n" + listing)
     say(f"  chose series {pick['number']}: {pick['description']} ({len(pick['files'])} images)")
     t = time.time()
     work = Path(tempfile.mkdtemp(prefix="dtb-"))
@@ -125,7 +136,11 @@ def cmd_process(args):
 
     t_all = time.time()
     say("Finding the T1 scan on the disc...")
-    img, info, timings = find_input(args)
+    try:
+        img, info, timings = find_input(args)
+    except NoScan as e:
+        say(str(e))
+        return e.code
     data = np.asarray(img.dataobj, dtype=np.float32)
     if data.ndim == 4:
         data = data[..., 0]
@@ -139,27 +154,22 @@ def cmd_process(args):
         labels, label_dict, rep = locate.segment_scan(net, data, img.affine, log=say)
     except locate.StopRun as e:
         say(str(e))
-        return 3
+        return EXIT_MEMORY if isinstance(e, locate.MemoryStop) else EXIT_STOP
     timings["segment_s"] = round(time.time() - t, 2)
     del data
 
     t = time.time()
     out = Path(args.out)
-    out.mkdir(parents=True, exist_ok=True)
-    hdr = nib.Nifti1Header()
-    hdr.set_data_dtype(np.int16)
-    lab = nib.Nifti1Image(labels.astype(np.int16), img.affine, hdr)
-    lab.set_qform(img.affine, code=1)
-    lab.set_sform(img.affine, code=1)
-    nib.save(lab, str(out / "labels.nii.gz"))
-    timings["write_s"] = round(time.time() - t, 2)
+    timings["write_s"] = 0
     timings["total_s"] = round(time.time() - t_all, 2)
-
-    report = {"notice": NOT_FOR_DIAGNOSIS, "input": info, "shape": list(labels.shape),
-              "labels_present": sorted(int(v) for v in np.unique(labels)), "locate": rep,
-              "brain_touches_scan_edge": rep["brain_touches_scan_edge"],
-              "threads": args.threads, "timings": timings, "memory": memory_report()}
-    (out / "report.json").write_text(json.dumps(report, indent=1))
+    try:
+        package.write_outputs(out, labels, img.affine, info, rep, timings, memory_report(), args.threads,
+                              json_report=args.json_report)
+    except OSError as e:
+        say("The results could not be saved" + (" because the disk is full." if e.errno == 28 else f": {e.strerror}."))
+        return EXIT_DISK
+    timings["write_s"] = round(time.time() - t, 2)
+    report = {"memory": memory_report()}
     say(f"Done: {out / 'labels.nii.gz'}")
     say("TIMING " + json.dumps(timings))
     say("MEASURE " + json.dumps(report["memory"]))
@@ -178,6 +188,7 @@ def main(argv=None):
     r.add_argument("--weights", default="/weights")
     r.add_argument("--out", default="/out")
     r.add_argument("--threads", type=int, default=4)
+    r.add_argument("--json-report", action="store_true", help="development only: also write report.json")
     sub.add_parser("version", help="print versions")
     args = p.parse_args(argv)
 

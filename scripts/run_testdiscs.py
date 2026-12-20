@@ -35,7 +35,7 @@ def docker_process(image, disc, out, mem, threads, extra=()):
     cmd = ["docker", "run", "--rm", "--network", "none", "--cpuset-cpus=0-3",
            f"--memory={mem}", f"--memory-swap={mem}",
            "-v", f"{disc}:/in:ro", "-v", f"{WEIGHTS}:/weights:ro", "-v", f"{out}:/out",
-           *extra, image, "process", "--threads", str(threads)]
+           *extra, image, "process", "--json-report", "--threads", str(threads)]
     r = subprocess.run(cmd, capture_output=True, text=True, creationflags=NOWIN)
     return r.returncode, r.stdout + r.stderr
 

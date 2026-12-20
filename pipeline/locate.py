@@ -32,6 +32,10 @@ class StopRun(Exception):
     """A plain-language reason the run cannot go on."""
 
 
+class MemoryStop(StopRun):
+    """The scan needs more memory than this run may use."""
+
+
 def cgroup_limit_bytes():
     for path in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
         try:
@@ -186,7 +190,7 @@ def segment_scan(net, data, affine, log=print):
         need = estimate_mb(sub_shape, sub_aff)
         report["attempts"].append({"lo": lo.tolist(), "hi": hi.tolist(), "estimate_mb": round(need)})
         if limit and need > MEM_FRACTION * limit / 1048576:
-            raise StopRun(
+            raise MemoryStop(
                 f"This scan needs about {need / 1024:.1f} GB of memory, more than the "
                 f"{limit / 1073741824:.1f} GB this run may use. Give it more memory and try again.")
         sub = np.ascontiguousarray(data[lo[0]:hi[0], lo[1]:hi[1], lo[2]:hi[2]])
