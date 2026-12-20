@@ -1,0 +1,11 @@
+# Image runtime pins (Python 3.12). torch comes from the PyTorch CPU index.
+torch==2.16.0+cpu
+numpy==2.3.5
+scipy==1.16.3
+nibabel==5.3.3
+pydicom==3.0.2
+h5py==3.15.1
+packaging==25.0
+tqdm==4.67.1
+trx-python==0.4.0
+threadpoolctl==3.6.0

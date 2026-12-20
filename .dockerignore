@@ -1,0 +1,7 @@
+*
+!pipeline/
+!requirements.txt
+!requirements-build.txt
+!labels.json
+!README.md
+pipeline/__pycache__/
