@@ -1,0 +1,7 @@
+nibabel==5.5.0
+numpy==2.5.5
+scipy==1.18.1
+trimesh==5.2.5
+pydicom==3.0.2
+pylibjpeg-openjpeg==2.6.0
+pytest==9.2.0

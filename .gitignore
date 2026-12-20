@@ -1,0 +1,11 @@
+.venv/
+node_modules/
+weights/
+out/
+__pycache__/
+*.pyc
+.pytest_cache/
+# downloaded or generated scans under testdata/
+testdata/*
+!testdata/SOURCE.md
+!testdata/fetch_t1.py
