@@ -10,6 +10,12 @@ $MIN_DOCKER_MEMORY = 6500000000   # bytes Docker must be allowed to use (the run
 
 function Say($t) { Write-Host $t }
 
+# Native programs write progress to stderr, which PowerShell wraps as error records; show only their text.
+function Plain($r) {
+    if ($r -is [System.Management.Automation.ErrorRecord]) { return $r.Exception.Message }
+    return "$r"
+}
+
 function Open-Target($target) {
     if ($env:DTB_NO_OPEN) { Say "OPEN: $target"; return }
     Start-Process $target
@@ -130,9 +136,9 @@ if ($env:DTB_IMAGE) { $image = $env:DTB_IMAGE }
 if ($LASTEXITCODE -ne 0) {
     Say 'Getting the program ready (first time only, this can take several minutes)...'
     $tar = Join-Path $root 'image\disc-to-brain-image.tar'
-    if ($pull) { & $docker pull $pull 2>&1 | ForEach-Object { Say "$_" }; if ($LASTEXITCODE -eq 0) { & $docker tag $pull $image } }  # HOOK: set pull= in image.cfg once a registry exists
-    elseif (Test-Path $tar) { & $docker load -i $tar 2>&1 | ForEach-Object { Say "$_" } }
-    elseif (Test-Path (Join-Path $root 'Dockerfile')) { & $docker build -t $image $root 2>&1 | ForEach-Object { Say "$_" } }
+    if ($pull) { & $docker pull -q $pull 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0) { & $docker tag $pull $image } }  # HOOK: set pull= in image.cfg once a registry exists
+    elseif (Test-Path $tar) { & $docker load -q -i $tar 2>&1 | Out-Null }
+    elseif (Test-Path (Join-Path $root 'Dockerfile')) { & $docker build -q -t $image $root 2>&1 | Out-Null }
     & $docker image inspect $image *> $null
     if ($LASTEXITCODE -ne 0) {
         Stop-With 'E09' 'The program could not be set up. Check your internet connection and that Docker is running, then try again.' $null
@@ -144,7 +150,7 @@ $weights = if ($env:DTB_WEIGHTS_DIR) { $env:DTB_WEIGHTS_DIR } else { Join-Path $
 New-Item -ItemType Directory -Force -Path $weights | Out-Null
 if (-not (Test-Path (Join-Path $weights 'synthseg_model_weights.pth'))) {
     Say 'Downloading the brain model (about 53 MB, first time only). Your scan is not involved in this step.'
-    & $docker run --rm -v "${weights}:/weights" $image fetch 2>&1 | ForEach-Object { Say "$_" }
+    & $docker run --rm -v "${weights}:/weights" $image fetch 2>&1 | ForEach-Object { $l = Plain $_; if ($l.Trim()) { Say "  $l" } }
     if ($LASTEXITCODE -ne 0) {
         Stop-With 'E07' 'The brain model could not be downloaded. Check that you are connected to the internet, then double-click this file again.' $null
     }
@@ -161,10 +167,11 @@ $args_ = @('run', '--rm', '--network', 'none', '--memory=6g', '--memory-swap=6g'
            '-v', "$(Join-Path $out 'disc'):/in:ro", '-v', "${weights}:/weights:ro", '-v', "${out}:/out",
            $image, 'process', '--threads', '4')
 & $docker @args_ 2>&1 | ForEach-Object {
-    $l = "$_"
+    $l = Plain $_
+    if (-not $l.Trim()) { return }
     Add-Content -LiteralPath $rawLog -Value $l
     if ($l -match '^Traceback') { $swallow = $true }
-    if (-not $swallow -and $l -notmatch '^(TIMING|MEASURE) ' -and $l -notmatch '^\s*File ".*", line') { Say "  $l" }
+    if (-not $swallow -and $l -notmatch '^(TIMING|MEASURE|Done: /out)' -and $l -notmatch '^\s*File ".*", line') { Say "  $l" }
 }
 $code = $LASTEXITCODE
 switch ($code) {

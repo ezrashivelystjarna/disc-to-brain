@@ -1,0 +1,22 @@
+
+ Disc to Brain
+ For education and display only. Not a medical device. Not for diagnosis or treatment.
+
+Checking that everything is ready...
+Copying your disc to C:\dev\GitHub\disc-to-brain\out\p3-launcher\uncompressed\2026-12-20-1518 ...
+Getting the program ready (first time only, this can take several minutes)...
+
+Labelling your brain. This usually takes 2 to 15 minutes. You can leave this window open and wait.
+  For education and display only. Not a medical device. Not for diagnosis or treatment.
+  Finding the T1 scan on the disc...
+    chose series 2: T1_MPRAGE_SAG_PRE (146 images)
+    scan is [146, 256, 256] voxels
+  Labelling the brain (this takes a minute or two)...
+    brain found; box [146, 221, 177] voxels of [146, 256, 256]
+
+Done. Your results are in: C:\dev\GitHub\disc-to-brain\out\p3-launcher\uncompressed\2026-12-20-1518
+Open the Brain Explorer in your web browser and drop labels.nii.gz onto it. Nothing is uploaded.
+Odd shapes usually mean the software struggled with your scan, not that something is wrong. If you are worried about your health, talk to your doctor.
+For education and display only. Not a medical device. Not for diagnosis or treatment.
+OPEN: C:\dev\GitHub\disc-to-brain\out\p3-launcher\uncompressed\2026-12-20-1518
+

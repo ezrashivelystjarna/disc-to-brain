@@ -46,3 +46,15 @@ plain message.
 - SynthSeg by Benjamin Billot et al. (Billot B et al. 2023, Medical Image Analysis 86:102789),
   through the DIPY PyTorch port (https://dipy.org). See LEGAL.md for the licence picture.
 - Test scan: OpenNeuro ds000030, CC0 (see testdata/SOURCE.md).
+
+## Phase 3: the launcher (local build)
+
+`Start Here (Windows).cmd` is the double-click entry point for people with no terminal skills
+(logic in `launcher/dtb-start.ps1`; image settings and the future registry hook in `launcher/image.cfg`).
+It checks Docker, asks for the disc folder, copies the disc to a local folder that is not cloud-synced
+(`%USERPROFILE%\Disc to Brain\<date>`), labels it with no network and a 6 GB limit, and opens the results:
+`labels.nii.gz`, `README.txt`, `report.txt`. The step-by-step page is in `walkthrough/`
+(screenshots still to come: `walkthrough/PLACEHOLDERS.md`). Windows only for v1.
+
+Tests: `python -m pytest tests` (launcher logic against a fake docker, output files, walkthrough page).
+Real run on this PC: `python scripts/run_launcher_testdiscs.py` (needs Docker Desktop).
