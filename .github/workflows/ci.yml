@@ -56,7 +56,7 @@ jobs:
       - name: run both discs and check labels
         run: |
           umask 000   # per-disc output folders are created by the script; keep them writable to the container user
-          python scripts/run_testdiscs.py --image dtb-ci:latest --mem 6g --threads 4
+          python scripts/run_testdiscs.py --image dtb-ci:latest --mem 6g --threads "$(nproc)"   # 2 on private-repo runners, 4 on public
 
   docker-desktop-version:
     name: walkthrough names a current Docker Desktop

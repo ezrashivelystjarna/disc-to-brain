@@ -2,7 +2,7 @@
 """Run the pipeline container on both test discs and check the results.
 
 Each disc goes through a fresh container (`--network none`, disc and weights read-only,
-`--memory=6g --memory-swap=6g`, 4 CPUs pinned with --cpuset-cpus=0-3 as the stand-in for the
+`--memory=6g --memory-swap=6g`, CPUs 0..threads-1 pinned with --cpuset-cpus (default 4, 0-3) as the stand-in for the
 4-core runner), with no box or other hint. Checks, per disc: the right series was chosen,
 shape/spacing/orientation match testdata/t1-disc-source.nii.gz (compared through the
 affines), labels are a subset of labels.json. Then: the two label maps are identical.
@@ -33,7 +33,7 @@ OUT = ROOT / "out" / "testdiscs"
 
 def docker_process(image, disc, out, mem, threads, extra=()):
     out.mkdir(parents=True, exist_ok=True)
-    cmd = ["docker", "run", "--rm", "--network", "none", "--cpuset-cpus=0-3",
+    cmd = ["docker", "run", "--rm", "--network", "none", f"--cpuset-cpus=0-{threads - 1}",
            f"--memory={mem}", f"--memory-swap={mem}",
            "-v", f"{disc}:/in:ro", "-v", f"{WEIGHTS}:/weights:ro", "-v", f"{out}:/out",
            *extra, image, "process", "--json-report", "--threads", str(threads)]
