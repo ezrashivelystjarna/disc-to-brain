@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Small synthetic labels file: 1.2 mm slices, axes stored in a different order, mirrored (negative determinant).
 Voxel axes: i -> world +z (1.2 mm), j -> world -x (1.0 mm), k -> world +y (0.9 mm).
 A lump on one side only makes a left/right mirror visible. Writes the file plus <file>.expect.json

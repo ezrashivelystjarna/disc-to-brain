@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Build two synthetic DICOM discs from the public T1 (see testdata/SOURCE.md).
 
 One command: python testdata/make_dicom.py

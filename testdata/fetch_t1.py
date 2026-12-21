@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Fetch the public T1 test scan (OpenNeuro ds000030, CC0) and verify its SHA-256.
 
 Exit 0: file present and hash matches (downloads only if missing).

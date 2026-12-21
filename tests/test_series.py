@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The series finder picks the 3D T1 on both test discs and rejects the localizer."""
 import pytest
 from conftest import ROOT

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # disc-to-brain pipeline image: dcm2niix + DIPY's PyTorch SynthSeg port. No weights inside.
 # For education and display only. Not a medical device. Not for diagnosis or treatment.
 ARG BASE=python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2

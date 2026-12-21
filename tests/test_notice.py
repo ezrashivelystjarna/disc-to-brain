@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """The exact not-for-diagnosis line must appear wherever the project prints or states a notice."""
 from conftest import ROOT
 

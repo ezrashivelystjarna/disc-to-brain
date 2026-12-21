@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Convert one DICOM series to NIfTI with dcm2niix, writing no sidecar (`-b n`)."""
 import os
 import shutil

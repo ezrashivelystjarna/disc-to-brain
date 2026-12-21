@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """QA's own STL check. usage: qa_stl.py brain.stl labels.nii.gz labels.json"""
 import json, sys, numpy as np, nibabel as nib, trimesh
 stl, nii, lj = sys.argv[1:4]

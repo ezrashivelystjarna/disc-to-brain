@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Write labels.json and LABELS.md for the chosen route (DIPY SynthSeg port, 33 labels). Names are our own wording."""
 import json, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent

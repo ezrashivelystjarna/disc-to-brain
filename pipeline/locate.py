@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Find the brain from the scan alone, then segment only a box around it.
 
 1. Coarse pass: resample the scan to a world-aligned 2 mm grid, crop to the head (Otsu

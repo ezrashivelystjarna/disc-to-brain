@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """disc-to-brain: a DICOM disc folder in, labels.nii.gz out.
 
 Two modes:

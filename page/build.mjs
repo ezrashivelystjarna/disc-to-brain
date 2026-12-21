@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Bundles src/main.js and labels.json into one classic script (dist/app.js) so index.html
 // works when double-clicked (file:// pages cannot load modules or fetch files).
 import { build } from "esbuild";

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Dev check: compare the pipeline's labels with DIPY's own predict on the whole scan (no box, no limit).
 
 Runs inside the pipeline image:

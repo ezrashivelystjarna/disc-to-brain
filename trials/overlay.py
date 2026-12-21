@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Overlay image of a label volume on the T1 (three planes). usage: overlay.py T1 LABELS OUT.webp"""
 import sys
 import nibabel as nib, numpy as np, matplotlib

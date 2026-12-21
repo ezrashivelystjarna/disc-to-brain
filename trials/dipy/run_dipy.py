@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Segment one NIfTI with the DIPY PyTorch SynthSeg port. Usage: run_dipy.py IN OUT_LABELS WEIGHTS THREADS"""
 import json, sys
 import nibabel as nib

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Throwaway trial image: DIPY PyTorch SynthSeg port (CPU-only torch). Weights are NOT baked in.
 FROM --platform=linux/amd64 python:3.12-slim-bookworm AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1

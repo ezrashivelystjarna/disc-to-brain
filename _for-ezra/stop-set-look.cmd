@@ -1,4 +1,5 @@
 @echo off
+rem SPDX-License-Identifier: Apache-2.0
 rem Switches off the helper that set-look.cmd started.
 setlocal
 set "PIDFILE=%LOCALAPPDATA%\dtb-admin\server.pid"

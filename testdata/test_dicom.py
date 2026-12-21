@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Tests for the synthetic DICOM discs. Run: python -m pytest testdata/test_dicom.py
 
 Builds the discs (one command, make_dicom.main) if they are missing.

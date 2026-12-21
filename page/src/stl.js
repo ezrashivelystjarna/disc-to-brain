@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Binary STL with a fixed generic header (no dates, names or machine details).
 const HEADER = "disc-to-brain bare brain model. For education and display only.";
 

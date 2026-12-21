@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // QA's own page run: feed the container's labels.nii.gz to the page, check canvas, STL download, outside requests.
 // usage: node qa_page.mjs <labels.nii.gz> <out.stl>
 const { chromium } = await import("file:///C:/dev/GitHub/disc-to-brain/page/node_modules/playwright-core/index.mjs");

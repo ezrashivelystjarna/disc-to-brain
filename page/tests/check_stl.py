@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Check an STL against a labels file. Prints one JSON line.
 usage: check_stl.py STL LABELS.nii.gz LABELS.json
 Meshed set = labels.json mesh:true (all but 0 and 24, ventricles included).

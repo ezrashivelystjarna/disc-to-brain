@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Time each stage and record peak memory, at 1, 2 and 4 threads, all under --memory=6g --memory-swap=6g.
 
 Stages: weights fetch (fetch mode, fresh folder, network on), series finding, conversion,

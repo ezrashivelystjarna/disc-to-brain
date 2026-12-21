@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Measured runs, strictly one at a time. Records other containers' CPU% (docker stats) every 5 s during each run.
 # usage: run_measured.sh   (from the repo root; weights already fetched; public T1 in testdata/)
 export MSYS_NO_PATHCONV=1

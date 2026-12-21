@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Box arithmetic of the brain locator (no model needed)."""
 import numpy as np
 from conftest import ROOT  # noqa: F401

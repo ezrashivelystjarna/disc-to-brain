@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Limit this process (and the Chrome it starts) to 4 logical processors, then run the test.
 $p = Get-Process -Id $PID
 $p.ProcessorAffinity = [IntPtr]15

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """QA: DIPY stock predict on the whole scan (no box, no limit) vs the pipeline's labels. Own Dice code.
 Runs in the image: --entrypoint python. Mounts: /w weights, /s this folder, /src source nii, /pipe labels, /out."""
 import sys, json, resource, time

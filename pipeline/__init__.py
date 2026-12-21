@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """disc-to-brain pipeline: a DICOM disc folder in, labels.nii.gz out.
 
 Exact notice line, required wherever the project prints a notice.

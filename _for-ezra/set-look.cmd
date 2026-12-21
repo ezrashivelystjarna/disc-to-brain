@@ -1,4 +1,5 @@
 @echo off
+rem SPDX-License-Identifier: Apache-2.0
 rem Opens the private page where you set the look of the Disc to Brain step-by-step page.
 setlocal
 cd /d "%~dp0.."

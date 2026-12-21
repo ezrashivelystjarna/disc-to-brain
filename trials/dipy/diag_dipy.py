@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Diagnostic only: print RSS at stages of the DIPY port to see where memory peaks."""
 import sys, threading, time
 import nibabel as nib, numpy as np, torch

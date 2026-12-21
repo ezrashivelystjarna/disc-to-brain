@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Find the pre-contrast 3D T1 series on a DICOM disc (headers only, pixels never read)."""
 import os
 import re

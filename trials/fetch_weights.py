@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Fetch trial weights into weights/ (git-ignored). Never touches a scan. Hash-checked before use."""
 import hashlib, pathlib, sys, urllib.request
 

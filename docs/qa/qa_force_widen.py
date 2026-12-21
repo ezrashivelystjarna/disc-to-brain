@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """QA: force the box-edge check. Margin 0 makes the first box too tight; the pipeline must widen or stop, never return a clipped brain."""
 import sys, numpy as np, nibabel as nib
 sys.path.insert(0, "/app")

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Memory-lean version of DIPY's SynthSeg `predict` (single image, same numbers).
 
 DIPY's `SynthSeg.predict` keeps many full-size 33-channel float32 copies alive at once

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Whole-brain mesh from a label volume, in millimetres.
 // Same recipe as scripts/brain_parts.py: every meshed label, fill holes, keep the largest
 // piece, light blur (sigma 0.5 voxel), surface at 0.5. The surface is extracted with surface

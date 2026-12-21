@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // End-to-end check: installed Chrome (headless, own temporary profile) opens index.html from file://,
 // is fed a labels file, must draw a non-blank canvas, download an STL, make no outside requests.
 // Then the STL is checked with trimesh (.venv). Usage: node tests/e2e.mjs

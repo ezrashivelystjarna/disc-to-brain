@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 // Minimal NIfTI-1 reader: dims, voxel data and the voxel-to-mm affine (row-major 4x4).
 // Works for any axis order and voxel size because the affine is used as stored.
 

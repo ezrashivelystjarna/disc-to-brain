@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """QA's own check of labels.nii.gz against the source T1 (not the builders' tests).
 usage: qa_check.py labels.nii.gz source.nii.gz labels.json
 Checks: grid/affine/axis codes, voxel-centre alignment through affines, label subset,

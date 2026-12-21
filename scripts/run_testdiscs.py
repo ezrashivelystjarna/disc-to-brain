@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run the pipeline container on both test discs and check the results.
 
 Each disc goes through a fresh container (`--network none`, disc and weights read-only,

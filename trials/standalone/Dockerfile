@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # Throwaway trial image: standalone SynthSeg (TensorFlow 2.2 CPU, Python 3.8). Weights are NOT baked in.
 FROM --platform=linux/amd64 python:3.8-slim-bookworm
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1

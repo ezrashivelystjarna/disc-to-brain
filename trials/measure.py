@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 """Run a command, report wall seconds, max RSS of the process tree, and cgroup memory.peak. Python 3.8+."""
 import json, resource, subprocess, sys, time
 t0 = time.time()
