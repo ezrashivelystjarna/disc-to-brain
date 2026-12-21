@@ -33,9 +33,9 @@ def test_page_is_csp_clean_and_stays_on_origin():
     assert not re.search(r"<script", html, re.I)          # no script at all
     assert not re.search(r"<style|\sstyle=|\son\w+=", html, re.I)  # no inline style or handlers
     assert not re.search(r"src=\"(https?:)?//", html)    # nothing off-origin loaded
-    # plain links may go only to Ezra's own tool hosts (a link is not a request)
+    # plain links may go only to Ezra's own sites: the tool hosts or his main site (a link is not a request)
     for m in re.finditer(r"href=\"((?:https?:)?//[^\"]*)\"", html):
-        assert re.match(r"https://[a-z0-9-]+\.tools\.ezrashively\.com(/|$)", m.group(1)), m.group(1)
+        assert re.match(r"https://([a-z0-9-]+\.tools\.)?ezrashively\.com(/|$)", m.group(1)), m.group(1)
     assert not re.search(r"<link[^>]+href=\"(https?:)?//", html)    # no off-origin stylesheets
     css = (W / "walkthrough.css").read_text(encoding="utf-8")
     assert "http" not in css.replace("http-equiv", "")
