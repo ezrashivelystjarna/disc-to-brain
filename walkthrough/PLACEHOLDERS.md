@@ -1,13 +1,7 @@
-# Screenshots still needed (human step)
+# Screenshots
 
 For education and display only. Not a medical device. Not for diagnosis or treatment.
 
-The remaining pictures in `img/placeholder-*.svg` are marked placeholders. Screens from the real Docker Desktop
-installer and SmartScreen cannot be captured by the builder. Ezra or a later human
-step replaces each file with a real screenshot (and updates the matching `<img src>` in `index.html`),
-taken with no personal information on screen:
-
-copy-disc, docker-installer, docker-installing, docker-running, smartscreen,
-folder-picker, progress, results. (explorer-drop done 2026-12-20; docker-download done 2026-12-21 from docker.com.)
-
-Download link (step 4): done 2026-12-20, served from the same site at download/disc-to-brain-windows.zip (scripts/make_site.py).
+All pictures are real (2026-12-21), taken on Windows 11 with Docker Desktop 4.103 and the public test disc
+(OpenNeuro ds000030, CC0, defaced). Names, personal folders and other programs were blanked before saving.
+The Docker installer pictures come from an update, so the first-install options screen (WSL 2 box) is described in text only.
