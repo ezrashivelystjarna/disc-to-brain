@@ -1,0 +1,11 @@
+# Cloudflare Pages project disc-to-brain (the walkthrough). Build: python scripts/make_site.py (makes dist/site).
+# Deploy from this folder, so wrangler finds functions/ (serves /look.css and /look.json from the tools admin's
+# store, falling back to the static files): npx wrangler pages deploy dist/site --project-name disc-to-brain
+name = "disc-to-brain"
+pages_build_output_dir = "dist/site"
+compatibility_date = "2026-04-01"
+
+# tools-look: looks saved in the private tools admin (keys disc-to-brain/look.css and disc-to-brain/look.json)
+[[kv_namespaces]]
+binding = "LOOK"
+id = "b0be95907f5549e99b8ffcdc6084807c"

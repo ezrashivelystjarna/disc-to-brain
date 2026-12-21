@@ -19,6 +19,10 @@ def build(version: str, site: Path = SITE) -> Path:
     if site.exists():
         shutil.rmtree(site)
     shutil.copytree(ROOT / "walkthrough", site, ignore=shutil.ignore_patterns("PLACEHOLDERS.md", "__pycache__"))
+    # the whole font library, so a face picked in the online tools admin can load (about 7 MB)
+    lib = ROOT / "walkthrough-admin" / "vendor" / "fontdant" / "fonts"
+    if lib.is_dir():
+        shutil.copytree(lib, site / "vendor" / "fontdant" / "fonts", dirs_exist_ok=True)
     make_release.build(version, site / "download" / "disc-to-brain-windows.zip")
     return site
 

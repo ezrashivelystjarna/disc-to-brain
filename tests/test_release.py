@@ -31,3 +31,19 @@ def test_site_has_page_download_and_no_admin(tmp_path):
     names = [p.relative_to(site).as_posix() for p in site.rglob("*")]
     assert not [n for n in names if "admin" in n or n.endswith("PLACEHOLDERS.md")]
     assert 'href="download/disc-to-brain-windows.zip"' in (site / "index.html").read_text(encoding="utf-8")
+
+
+def test_site_ships_whole_font_library(tmp_path):
+    spec2 = importlib.util.spec_from_file_location("ms2", ROOT / "scripts" / "make_site.py")
+    ms = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(ms)
+    site = ms.build("9.9.9", tmp_path / "site")
+    lib = ROOT / "walkthrough-admin" / "vendor" / "fontdant" / "fonts"
+    want = {p.name for p in lib.iterdir() if p.is_dir()}
+    have = {p.name for p in (site / "vendor" / "fontdant" / "fonts").iterdir() if p.is_dir()}
+    assert want <= have
+
+
+def test_edge_look_serve_matches_tools_admin():
+    other = ROOT.parent / "tools-admin" / "edge" / "look-serve.js"
+    if other.is_file():
+        assert (ROOT / "edge" / "look-serve.js").read_bytes() == other.read_bytes()
