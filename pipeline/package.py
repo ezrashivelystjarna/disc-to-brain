@@ -14,7 +14,7 @@ from . import NOT_FOR_DIAGNOSIS
 
 WORRY_LINE = ("Odd shapes usually mean the software struggled with your scan, not that something is wrong. "
               "If you are worried about your health, talk to your doctor.")
-EXPLORER_NAME = "the Brain Explorer"
+EXPLORER_NAME = "the Brain Explorer (https://brain.tools.ezrashively.com)"
 
 README = f"""Your brain file
 ===============

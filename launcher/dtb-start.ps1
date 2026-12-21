@@ -189,7 +189,7 @@ if (-not (Test-Path (Join-Path $out 'labels.nii.gz'))) {
 
 Say ''
 Say "Done. Your results are in: $out"
-Say 'Open the Brain Explorer in your web browser and drop labels.nii.gz onto it. Nothing is uploaded.'
+Say 'Open the Brain Explorer at https://brain.tools.ezrashively.com and drop labels.nii.gz onto it. Nothing is uploaded.'
 Say 'Odd shapes usually mean the software struggled with your scan, not that something is wrong. If you are worried about your health, talk to your doctor.'
 Say $NOTICE
 Open-Target $out
