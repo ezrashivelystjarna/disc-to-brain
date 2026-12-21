@@ -14,9 +14,9 @@
 <body>
 <header>
   <h1 class="fd-heading-lg">Disc to Brain: step by step</h1>
-  <p class="fd-body">You have an MRI disc. This turns it into one file, <strong>labels.nii.gz</strong>, that the Brain Explorer shows as a 3D brain. It all happens on your own computer. Nothing is uploaded, and you never type a command.</p>
+  <p class="fd-body">You have an MRI disc in a drawer. This turns it into one file, <strong>labels.nii.gz</strong>, and the Brain Explorer shows that file as your brain in 3D, every part named. It all runs on your own computer. Nothing is uploaded, and you never type a command.</p>
   <p class="fd-body-sm"><strong>For education and display only. Not a medical device. Not for diagnosis or treatment.</strong></p>
-  <p class="fd-body-sm">Tested with Docker Desktop 4.103 on Windows 11. Windows only for now; a Mac version is not ready yet.</p>
+  <p class="fd-body-sm">Tested with Docker Desktop 4.103 on Windows 11. Windows only for now. Mac isn't ready yet.</p>
 </header>
 <main class="fd-prose">
 <nav aria-label="Steps"><h2 class="fd-heading-md">The steps</h2>
@@ -28,61 +28,61 @@
 <li><a href="#double-click">Double-click it and wait</a></li>
 <li><a href="#drop-file">Drop the file into the Brain Explorer</a></li>
 </ol>
-<p class="fd-body-sm">If something goes wrong, jump to <a href="#trouble">When something goes wrong</a>.</p>
-<p class="fd-body-sm"><strong>How long it takes.</strong> These are honest estimates, not promises. First time: about 15 to 40 minutes, mostly waiting for Docker Desktop (a download of roughly 600 MB) and for the program to be set up (a few GB the first time). Next times: about 5 to 15 minutes, almost all of it the computer working while you do something else.</p>
+<p class="fd-body-sm">Stuck? Jump to <a href="#trouble">When something goes wrong</a>.</p>
+<p class="fd-body-sm"><strong>How long it takes.</strong> The first time, plan on 15 to 40 minutes. Most of that is waiting while Docker Desktop downloads (about 600 MB) and the program sets itself up (a few GB, once). After that it takes 5 to 15 minutes, and the computer does nearly all of it while you get a coffee.</p>
 </nav>
 
 <section id="copy-disc"><h2 class="fd-heading-md">1. Copy the disc to your computer</h2>
-<p>Put the disc in your computer and open it. Copy everything on it into a new folder on your computer, for example one called <em>My MRI</em>. Keep the folder names as they are.</p>
-<div class="note" id="no-optical-drive"><p><strong>No disc drive?</strong> Most new laptops have none. A small external USB disc drive costs about the same as a takeaway meal and works fine. Some hospitals will also give you the images on a USB stick or a download link, so it is worth asking.</p></div>
+<p>Put the disc in and open it. Make a new folder on your computer (<em>My MRI</em> works) and copy everything from the disc into it. Leave the names alone, even the strange ones.</p>
+<div class="note" id="no-optical-drive"><p><strong>No disc drive?</strong> Most new laptops don't have one. A small external USB disc drive costs about as much as takeout and works fine. Some hospitals will also hand over the images on a USB stick or as a download link, so ask.</p></div>
 <figure><img src="img/copy-disc.webp" alt="A copied disc folder on the computer, holding DICOMDIR and a PT folder" width="1130" height="732" loading="lazy"><figcaption class="fd-caption">Your copied disc folder. Names like DICOMDIR and PT000000 are normal; keep them as they are.</figcaption></figure>
 </section>
 
 <section id="install-docker"><h2 class="fd-heading-md">2. Install Docker Desktop (once)</h2>
-<p>Docker Desktop is a free program that runs this tool in a sealed box. You only install it once. Download it from the official Docker website (search for "Docker Desktop for Windows") and run the installer.</p>
+<p>Docker Desktop is a free program that runs this tool in its own sealed box, apart from the rest of your computer. You install it once. Get it from the official Docker website (search for "Docker Desktop for Windows") and run the installer.</p>
 <figure><img src="img/docker-download.webp" alt="The Docker Desktop download page with Download for Windows – AMD64 highlighted" width="1280" height="734" loading="lazy"><figcaption class="fd-caption">On docker.com, open Download Docker Desktop and pick Download for Windows – AMD64.</figcaption></figure>
-<p>When the installer asks (first install only), leave the box ticked for <strong>WSL 2</strong>. Then click through to the end.</p>
+<p>If the installer asks about <strong>WSL 2</strong> (it only does on a first install), leave that box ticked. Then click through to the end.</p>
 <figure><img src="img/docker-installer.webp" alt="Docker Desktop installer showing Installation succeeded and a Close button" width="1062" height="735" loading="lazy"><figcaption class="fd-caption">When it says Installation succeeded, click Close.</figcaption></figure>
 <figure><img src="img/docker-installing.webp" alt="Docker Desktop installer unpacking files" width="1062" height="735" loading="lazy"><figcaption class="fd-caption">The installer unpacking its files. This takes a few minutes.</figcaption></figure>
-<div class="note" id="wsl"><p><strong>WSL.</strong> If Windows says it needs to install "WSL" (a Windows add-on), say yes. It downloads a little more and takes a few minutes.</p></div>
-<div class="note" id="reboot"><p><strong>Restart.</strong> Docker Desktop often asks you to restart the computer. Do it, then open Docker Desktop again from the Start menu.</p></div>
-<div class="note" id="bios"><p><strong>If Docker says "virtualization" is turned off.</strong> Your computer has a setting, usually off by default on some models, that must be on. Restart the computer, open its setup screen (the key to press is shown on the first screen as it starts, often F2, F10 or Del), find a setting called Virtualization, Intel VT-x or AMD-V, switch it on and save. Search for your computer model plus "enable virtualization" for exact keys.</p></div>
+<div class="note" id="wsl"><p><strong>WSL.</strong> If Windows says it needs to install "WSL" (a Windows add-on Docker runs on), say yes. It takes a few more minutes.</p></div>
+<div class="note" id="reboot"><p><strong>Restart.</strong> Docker Desktop often wants a restart. Go ahead, then open Docker Desktop again from the Start menu.</p></div>
+<div class="note" id="bios"><p><strong>If Docker says "virtualization" is turned off.</strong> That's a switch inside your computer, and some models ship with it off. Restart and open the setup screen (the key flashes up as the computer starts, often F2, F10 or Del). Find Virtualization, Intel VT-x or AMD-V, turn it on and save. Searching your computer model plus "enable virtualization" gets you the exact keys.</p></div>
 </section>
 
 <section id="start-docker"><h2 class="fd-heading-md">3. Make sure Docker is running</h2>
-<p>Open <strong>Docker Desktop</strong> from the Start menu and wait until it says it is running. You can ignore any sign-in or survey screens.</p>
+<p>Open <strong>Docker Desktop</strong> from the Start menu and give it a minute to start. You don't need an account, so skip any sign-in or survey screens.</p>
 <figure><img src="img/docker-running.webp" alt="Docker Desktop window with Engine running at the bottom left" width="1280" height="571" loading="lazy"><figcaption class="fd-caption">Ready when the bottom-left corner says Engine running.</figcaption></figure>
 </section>
 
 <section id="download-launcher"><h2 class="fd-heading-md">4. Download the launcher</h2>
-<p>Download the Disc to Brain zip file and unzip it (right-click, Extract All). Inside is a file called <strong>Start Here (Windows)</strong>.</p>
+<p>Download the zip and unzip it (right-click, Extract All). Inside you'll find <strong>Start Here (Windows)</strong>. That's the only file you need to touch.</p>
 <p><a class="fd-body" href="download/disc-to-brain-windows.zip" download>Download Disc to Brain for Windows (zip)</a></p>
-<div class="note" id="smartscreen"><p><strong>Windows warning.</strong> The first time, Windows asks "Are you sure you want to run this software?" because the file came from the internet. Click <strong>Run</strong>. On some computers it is a blue box that says it "protected your PC" instead: click <strong>More info</strong>, then <strong>Run anyway</strong>. The launcher is a short, readable text file and does only what this page describes.</p></div>
+<div class="note" id="smartscreen"><p><strong>Windows warning.</strong> The first time, Windows asks "Are you sure you want to run this software?" because the file came from the internet. Click <strong>Run</strong>. Some computers show a blue box saying Windows "protected your PC" instead. Click <strong>More info</strong>, then <strong>Run anyway</strong>. The launcher is a short text file anyone can read, and it does only what this page describes.</p></div>
 <figure><img src="img/smartscreen.webp" alt="Windows Open File Security Warning for Start Here (Windows).cmd with Run and Cancel buttons" width="797" height="666" loading="lazy"><figcaption class="fd-caption">The warning Windows shows the first time. Click Run.</figcaption></figure>
 </section>
 
 <section id="double-click"><h2 class="fd-heading-md">5. Double-click it and wait</h2>
-<p>Double-click <strong>Start Here (Windows)</strong>. A window opens and tells you what is happening. It asks you to choose the folder you made in step 1.</p>
+<p>Double-click <strong>Start Here (Windows)</strong>. A window opens and narrates what it's doing, then asks for the folder you made in step 1.</p>
 <figure><img src="img/folder-picker.webp" alt="The Browse For Folder window asking for the folder that holds the MRI disc" width="952" height="645" loading="lazy"><figcaption class="fd-caption">Pick the folder you made in step 1, then click OK.</figcaption></figure>
-<p>The first time, it downloads a small brain model (about 53 MB) in a step that never touches your scan, and sets itself up. Then it labels your brain with no internet connection at all. Leave the window open. When it finishes, a folder opens with your results.</p>
+<p>The first time, it downloads a small brain model (about 53 MB) in a step that never sees your scan. Then it labels your brain with the internet cut off completely. Leave the window open. When it's done, a folder pops open with your results.</p>
 <figure><img src="img/progress.webp" alt="The Disc to Brain window listing each step and ending with Done" width="1280" height="684" loading="lazy"><figcaption class="fd-caption">The window lists each step and says Done at the end. Here a test disc took about a minute.</figcaption></figure>
-<p>The results go in a normal folder on your computer, not one that is backed up to the cloud. If your personal folder is backed up to OneDrive or iCloud, the launcher warns you and uses a different folder, so your scan stays on this computer. A copy of your disc is kept in the same place.</p>
+<p>The results land in a plain folder on your computer, never one that syncs to the cloud. If your personal folder backs up to OneDrive or iCloud, the launcher says so and picks a different folder, so your scan stays put. A copy of your disc goes in there too.</p>
 <figure><img src="img/results.webp" alt="The results folder with labels.nii.gz, README.txt, report.txt and a copy of the disc" width="1280" height="829" loading="lazy"><figcaption class="fd-caption">Your results: labels.nii.gz, a README, a short report, and a copy of the disc.</figcaption></figure>
 </section>
 
 <section id="drop-file"><h2 class="fd-heading-md">6. Drop the file into the Brain Explorer</h2>
-<p>Open the Brain Explorer at <a href="https://brain.tools.ezrashively.com">brain.tools.ezrashively.com</a> in your web browser and drop <strong>labels.nii.gz</strong> onto the page. It all runs in your browser. Nothing is uploaded.</p>
+<p>Open the Brain Explorer at <a href="https://brain.tools.ezrashively.com">brain.tools.ezrashively.com</a> and drag <strong>labels.nii.gz</strong> onto the page. Spin it around and point at any part to see its name. It all runs in your browser. Nothing is uploaded.</p>
 <figure><img src="img/explorer-loaded.webp" alt="The Brain Explorer showing a brain from a public test scan after labels.nii.gz was dropped in" width="1280" height="800" loading="lazy"><figcaption class="fd-caption">The Brain Explorer after the file is dropped in (public test scan, not a real patient).</figcaption></figure>
 <p class="note">Odd shapes usually mean the software struggled with your scan, not that something is wrong. If you are worried about your health, talk to your doctor.</p>
 </section>
 
 <section id="trouble"><h2 class="fd-heading-md">When something goes wrong</h2>
-<div class="problem" id="docker-not-running"><h3 class="fd-heading-sm">Docker is not running</h3><p>Open Docker Desktop, wait until it says it is running, and double-click the launcher again.</p></div>
-<div class="problem" id="more-memory"><h3 class="fd-heading-sm">Not enough memory</h3><p>The tool needs about 6 GB of memory for Docker. Close other programs first. To give Docker more: open Docker Desktop, go to Settings, then Resources, and raise the memory limit (if you do not see that option, create a text file named <em>.wslconfig</em> in your user folder containing the two lines <em>[wsl2]</em> and <em>memory=8GB</em>, then restart the computer). A computer with 8 GB of memory in total may not be able to run it.</p></div>
-<div class="problem" id="no-dicom"><h3 class="fd-heading-sm">No scan images were found</h3><p>Choose the folder that holds the disc contents. It often contains a file called DICOMDIR and folders with short names. If your disc only has a viewer program and pictures, ask the hospital for the "DICOM" images.</p></div>
-<div class="problem" id="no-3d-t1"><h3 class="fd-heading-sm">The disc has no 3D T1 scan</h3><p>This tool needs one particular kind of brain scan, a 3D T1. Many hospital discs only hold flat (2D) scans, which do not work. You can ask the imaging department whether a "3D T1" or "MPRAGE" brain scan exists for you. If it does not, this tool cannot make a brain from that disc.</p></div>
-<div class="problem" id="disk-space"><h3 class="fd-heading-sm">Not enough space on the disk</h3><p>Free up a few GB on your computer (empty the recycle bin, remove large files) and try again.</p></div>
-<div class="problem" id="slow-download"><h3 class="fd-heading-sm">The first run is slow</h3><p>The first run downloads and sets up a few GB. On a slow connection this can take well over half an hour. Later runs do not download anything.</p></div>
+<div class="problem" id="docker-not-running"><h3 class="fd-heading-sm">Docker is not running</h3><p>Open Docker Desktop, wait until the bottom-left corner says Engine running, then double-click the launcher again.</p></div>
+<div class="problem" id="more-memory"><h3 class="fd-heading-sm">Not enough memory</h3><p>Docker needs about 6 GB of memory for this. Close other programs first. To give Docker more, open Docker Desktop, go to Settings, then Resources, and raise the memory limit. (No such setting? Make a text file named <em>.wslconfig</em> in your user folder with the two lines <em>[wsl2]</em> and <em>memory=8GB</em>, then restart.) A computer with only 8 GB of memory in total may not manage it.</p></div>
+<div class="problem" id="no-dicom"><h3 class="fd-heading-sm">No scan images were found</h3><p>Pick the folder that holds what was on the disc. It usually has a file called DICOMDIR and some folders with short, cryptic names. If your disc only has a viewer program and some pictures, ask the hospital for the "DICOM" images.</p></div>
+<div class="problem" id="no-3d-t1"><h3 class="fd-heading-sm">The disc has no 3D T1 scan</h3><p>This tool needs one particular kind of brain scan, a 3D T1. Plenty of hospital discs hold only flat (2D) scans, and those won't work. Ask the imaging department whether you have a "3D T1" or "MPRAGE" brain scan on file. If you don't, this disc can't become a brain.</p></div>
+<div class="problem" id="disk-space"><h3 class="fd-heading-sm">Not enough space on the disk</h3><p>Free up a few GB (empty the recycle bin, clear out big files you don't need) and try again.</p></div>
+<div class="problem" id="slow-download"><h3 class="fd-heading-sm">The first run is slow</h3><p>The first run downloads and sets up a few GB, and on a slow connection that can take well over half an hour. After that it never downloads anything again.</p></div>
 </section>
 </main>
 <footer>

@@ -13,11 +13,12 @@ README_FIRST = f"""Disc to Brain {{version}}
 
 {NOT_FOR_DIAGNOSIS}
 
-1. Install Docker Desktop (free) and start it. The step-by-step page is in the walkthrough folder,
+1. Install Docker Desktop (free) and start it. The step-by-step guide is in the walkthrough folder
    and online at https://disc.tools.ezrashively.com
-2. Double-click "Start Here (Windows)". If Windows warns you, choose More info, then Run anyway.
-3. Choose the folder that holds your disc. Wait. Your scan never leaves your computer.
-4. Drop labels.nii.gz onto the Brain Explorer: https://brain.tools.ezrashively.com
+2. Double-click "Start Here (Windows)". If Windows asks whether to run it, click Run.
+   (If it's a blue "protected your PC" box instead, click More info, then Run anyway.)
+3. Pick the folder you copied your disc into, then wait. Your scan never leaves your computer.
+4. Drag labels.nii.gz onto the Brain Explorer at https://brain.tools.ezrashively.com
 
 Odd shapes usually mean the software struggled with your scan, not that something is wrong.
 If you are worried about your health, talk to your doctor.

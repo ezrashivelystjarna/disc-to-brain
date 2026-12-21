@@ -51,18 +51,18 @@ Say 'Checking that everything is ready...'
 # 1. Docker installed?
 $docker = if ($env:DTB_DOCKER) { $env:DTB_DOCKER } else { 'docker' }
 if (-not (Get-Command $docker -ErrorAction SilentlyContinue)) {
-    Stop-With 'E01' 'Docker Desktop is not installed on this computer yet. It is a free program that runs this tool. The walkthrough shows how to install it; then double-click this file again.' 'install-docker'
+    Stop-With 'E01' 'Docker Desktop isn''t installed on this computer yet. It''s a free program, and this tool runs inside it. The walkthrough shows how to install it. Then double-click this file again.' 'install-docker'
 }
 
 # 2. Docker running, and enough memory?
 $memText = & $docker info --format '{{.MemTotal}}' 2>$null
 if ($LASTEXITCODE -ne 0) {
-    Stop-With 'E02' 'Docker Desktop is installed but not running. Open Docker Desktop, wait until it says it is running, then double-click this file again.' 'start-docker'
+    Stop-With 'E02' 'Docker Desktop is installed but not running. Open it from the Start menu, wait until the bottom-left corner says Engine running, then double-click this file again.' 'start-docker'
 }
 $mem = 0
 [void][int64]::TryParse(("$memText").Trim(), [ref]$mem)
 if ($mem -gt 0 -and $mem -lt $MIN_DOCKER_MEMORY) {
-    Stop-With 'E05' ("Docker is only allowed to use {0:N1} GB of memory, and this tool needs about 6 GB. The walkthrough shows how to give Docker more memory. Close other programs and try again." -f ($mem / 1GB)) 'more-memory'
+    Stop-With 'E05' ("Docker is only allowed {0:N1} GB of memory, and this tool needs about 6 GB. The walkthrough shows how to give Docker more. Close other programs and try again." -f ($mem / 1GB)) 'more-memory'
 }
 
 # 3. Which folder holds the disc?
@@ -78,13 +78,13 @@ if (-not $disc) {
 }
 if (-not $disc) {
     Say ''
-    Say '[I01] No folder was chosen, so nothing was done. Double-click this file to try again.'
+    Say '[I01] No folder was picked, so nothing happened. Double-click this file to try again.'
     Say ''
     Say $NOTICE
     exit 1
 }
 if (-not (Test-Path -LiteralPath $disc)) {
-    Stop-With 'E03' 'That folder could not be found. Double-click this file and choose the disc folder again.' 'no-dicom'
+    Stop-With 'E03' 'That folder couldn''t be found. Double-click this file and pick the disc folder again.' 'no-dicom'
 }
 
 # 4. Where do the results go? A normal local folder, never a cloud-synced one.
@@ -93,13 +93,13 @@ $home_ = if ($env:DTB_HOME) { $env:DTB_HOME } else { $env:USERPROFILE }
 if ($env:DTB_OUT_ROOT) {
     $outRoot = $env:DTB_OUT_ROOT
     if (Test-SyncedPath $outRoot) {
-        Say "[W01] The results folder ($outRoot) looks like it is backed up to the cloud (OneDrive or iCloud). Your scan would be uploaded there. Choose a different folder if you want it to stay only on this computer."
+        Say "[W01] The results folder ($outRoot) looks like it backs up to the cloud (OneDrive or iCloud), which would upload your scan. Pick a different folder to keep it on this computer only."
     }
 } else {
     $outRoot = Join-Path $home_ 'Disc to Brain'
     if (Test-SyncedPath $outRoot) {
         $outRoot = Join-Path $env:LOCALAPPDATA 'Disc to Brain'
-        Say "[W01] Your personal folder is backed up to the cloud (OneDrive or iCloud), so the results are going to $outRoot instead, to keep your scan on this computer."
+        Say "[W01] Your personal folder backs up to the cloud (OneDrive or iCloud), so the results are going to $outRoot instead. That keeps your scan on this computer."
     }
 }
 $out = Join-Path $outRoot $stamp
@@ -112,14 +112,14 @@ if (-not $bytes) { $bytes = 0 }
 New-Item -ItemType Directory -Force -Path $outRoot -ErrorAction SilentlyContinue | Out-Null
 $free = Free-Bytes $outRoot
 if ($free -lt ($bytes + 300MB)) {
-    Stop-With 'E06' ("There is not enough free space on this computer. About {0:N1} GB is needed and {1:N1} GB is free. Free up some space and try again." -f (($bytes + 300MB) / 1GB), ($free / 1GB)) 'disk-space'
+    Stop-With 'E06' ("There isn't enough free space on this computer. It needs about {0:N1} GB and {1:N1} GB is free. Free up some space and try again." -f (($bytes + 300MB) / 1GB), ($free / 1GB)) 'disk-space'
 }
 Say "Copying your disc to $out ..."
 try {
     New-Item -ItemType Directory -Force -Path $out | Out-Null
     Copy-Item -LiteralPath $disc -Destination (Join-Path $out 'disc') -Recurse -Force -ErrorAction Stop
 } catch {
-    Stop-With 'E06' 'The disc could not be copied. The computer may be out of space, or the disc may be unreadable. Free up some space, check the disc, and try again.' 'disk-space'
+    Stop-With 'E06' 'The disc couldn''t be copied. Either the computer is out of space or the disc can''t be read. Free up some space, check the disc and try again.' 'disk-space'
 }
 
 # 6. The program image: already here, or downloaded, or loaded from a file, or built.
@@ -134,7 +134,7 @@ if (Test-Path $cfg) {
 if ($env:DTB_IMAGE) { $image = $env:DTB_IMAGE }
 & $docker image inspect $image *> $null
 if ($LASTEXITCODE -ne 0) {
-    Say 'Getting the program ready (first time only, this can take several minutes)...'
+    Say 'Getting the program ready. This only happens the first time and can take several minutes...'
     $tar = Join-Path $root 'image\disc-to-brain-image.tar'
     if ($pull) { & $docker pull -q $pull 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0 -and $pull -ne $image) { & $docker tag $pull $image 2>&1 | Out-Null } }
     & $docker image inspect $image *> $null
@@ -144,7 +144,7 @@ if ($LASTEXITCODE -ne 0) {
     }
     & $docker image inspect $image *> $null
     if ($LASTEXITCODE -ne 0) {
-        Stop-With 'E09' 'The program could not be set up. Check your internet connection and that Docker is running, then try again.' $null
+        Stop-With 'E09' 'The program couldn''t be set up. Check your internet connection and that Docker is running, then try again.' $null
     }
 }
 
@@ -155,13 +155,13 @@ if (-not (Test-Path (Join-Path $weights 'synthseg_model_weights.pth'))) {
     Say 'Downloading the brain model (about 53 MB, first time only). Your scan is not involved in this step.'
     & $docker run --rm -v "${weights}:/weights" $image fetch 2>&1 | ForEach-Object { $l = Plain $_; if ($l.Trim()) { Say "  $l" } }
     if ($LASTEXITCODE -ne 0) {
-        Stop-With 'E07' 'The brain model could not be downloaded. Check that you are connected to the internet, then double-click this file again.' $null
+        Stop-With 'E07' 'The brain model couldn''t be downloaded. Check that you''re online, then double-click this file again.' $null
     }
 }
 
 # 8. Label the brain, with no network and a 6 GB memory limit.
 Say ''
-Say 'Labelling your brain. This usually takes 2 to 15 minutes. You can leave this window open and wait.'
+Say 'Labelling your brain. This usually takes 2 to 15 minutes, so leave this window open and go do something else.'
 $logDir = Join-Path $env:LOCALAPPDATA 'DiscToBrain'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $rawLog = Join-Path $logDir 'last-run-log.txt'
@@ -179,20 +179,20 @@ $args_ = @('run', '--rm', '--network', 'none', '--memory=6g', '--memory-swap=6g'
 $code = $LASTEXITCODE
 switch ($code) {
     0 { }
-    4 { Stop-With 'E03' 'No scan images were found in that folder. Make sure you chose the folder that holds the disc contents (it often has a file called DICOMDIR), then try again.' 'no-dicom' }
-    5 { Stop-With 'E04' 'The disc has no 3D T1 brain scan, which this tool needs. Many hospital discs only hold flat (2D) scans. The list above shows what is on yours; the walkthrough explains what to ask for.' 'no-3d-t1' }
+    4 { Stop-With 'E03' 'No scan images were found in that folder. Pick the folder that holds what was on the disc (it usually has a file called DICOMDIR), then try again.' 'no-dicom' }
+    5 { Stop-With 'E04' 'The disc has no 3D T1 brain scan, and this tool needs one. Plenty of hospital discs hold only flat (2D) scans. The list above shows what''s on yours, and the walkthrough explains what to ask the hospital for.' 'no-3d-t1' }
     6 { Stop-With 'E06' 'The computer ran out of space while saving the results. Free up some space and try again.' 'disk-space' }
-    { $_ -in 7, 137 } { Stop-With 'E05' 'The computer ran out of memory while labelling the brain. Close other programs, give Docker more memory (the walkthrough shows how), and try again.' 'more-memory' }
-    3 { Stop-With 'E08' 'This scan could not be labelled. The reason is listed above.' $null }
-    default { Stop-With 'E09' 'Something unexpected stopped the run. Try again; if it keeps happening, restart the computer and Docker Desktop first.' $null }
+    { $_ -in 7, 137 } { Stop-With 'E05' 'The computer ran out of memory while labelling the brain. Close other programs, give Docker more memory (the walkthrough shows how) and try again.' 'more-memory' }
+    3 { Stop-With 'E08' 'This scan couldn''t be labelled. The reason is just above.' $null }
+    default { Stop-With 'E09' 'Something unexpected stopped the run. Try again, and if it keeps happening, restart the computer and Docker Desktop first.' $null }
 }
 if (-not (Test-Path (Join-Path $out 'labels.nii.gz'))) {
-    Stop-With 'E09' 'Something unexpected stopped the run: the results file was not created. Try again.' $null
+    Stop-With 'E09' 'Something unexpected stopped the run before the results file was made. Try again.' $null
 }
 
 Say ''
 Say "Done. Your results are in: $out"
-Say 'Open the Brain Explorer at https://brain.tools.ezrashively.com and drop labels.nii.gz onto it. Nothing is uploaded.'
+Say 'Next, open the Brain Explorer at https://brain.tools.ezrashively.com and drag labels.nii.gz onto it. Nothing is uploaded.'
 Say 'Odd shapes usually mean the software struggled with your scan, not that something is wrong. If you are worried about your health, talk to your doctor.'
 Say $NOTICE
 Open-Target $out

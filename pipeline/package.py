@@ -22,14 +22,13 @@ README = f"""Your brain file
 {NOT_FOR_DIAGNOSIS}
 
 What is here
-  labels.nii.gz   Your brain, split into named parts. This is the one file you need.
-  report.txt      Which scan on your disc was used, and how the run went.
-  disc            A copy of your disc, kept here so you can delete the original if you want.
+  labels.nii.gz   Your brain, split into named parts. It's the one file you need.
+  report.txt      Which scan from your disc was used, and how the run went.
+  disc            A copy of your disc, so the original can go back in the drawer.
 
 What to do next
-  Open {EXPLORER_NAME} in your web browser and drop labels.nii.gz onto the page.
-  Everything happens on your own computer. Nothing is uploaded.
-  (The page address is at the top of the walkthrough that came with this program.)
+  Open {EXPLORER_NAME} in your web browser and drag labels.nii.gz onto the page.
+  It all runs on your own computer. Nothing is uploaded.
 
 {WORRY_LINE}
 """
@@ -45,7 +44,7 @@ def report_text(info, rep, timings):
     lines.append(f"Time taken: {round(timings.get('total_s', 0))} seconds.")
     if rep.get("brain_touches_scan_edge"):
         lines += ["", "Heads up: the scan itself cuts off part of the brain, so some parts of the result may be "
-                      "missing or cut off. That comes from the scan, not from this program."]
+                      "missing or cut off. That comes from how the scan was taken, not from this program."]
     lines += ["", WORRY_LINE, ""]
     return "\n".join(lines)
 
