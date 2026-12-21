@@ -6,7 +6,7 @@ All notable changes to Disc to Brain. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-20 (not yet published)
+## [0.1.0] - 2026-12-21
 
 ### Added
 - Program image: dcm2niix (OpenJPEG and zlib-ng pinned to commit hashes) plus the DIPY PyTorch port of SynthSeg, with a brain locator so a run fits in 6 GB of memory.
