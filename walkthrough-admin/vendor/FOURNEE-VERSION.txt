@@ -1,0 +1,2 @@
+fournee commit 6ec446e (full: 6ec446ecea9333d9d49769c4a637c4427b798278)
+copied unmodified from C:/dev/GitHub/fournee: the panel scripts (load order in scripts/vendor_admin.mjs), four panel stylesheets, frosting.css, fontdant.css, fontdant/dist/metrics.js, delivery/src/apply.js, and the whole font library fontdant/fonts with each licence

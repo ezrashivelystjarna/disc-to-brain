@@ -1,0 +1,96 @@
+{
+  "about": "What the font library is built from: the curated picks (8 Nov 2026). scripts/fetch-library.mjs downloads each family's latin woff2 from Google Fonts (variable where the family has a wght axis, static weights otherwise) plus its licence text from github.com/google/fonts; scripts/build-library.mjs measures the files and writes library.json. Edit this file to add or drop a family; never edit library.json by hand.",
+  "defaultLook": { "display": "inter", "text": "inter", "mono": "jetbrains-mono" },
+  "tabs": {
+    "sans": { "label": "Sans", "slots": ["text", "display"] },
+    "serif": { "label": "Serif", "slots": ["text", "display"] },
+    "decorative": { "label": "Decorative", "slots": ["display"] },
+    "mono": { "label": "Mono", "slots": ["mono", "display"] }
+  },
+  "shelves": {
+    "compact-sans": { "label": "Compact modern sans", "slots": ["text", "display"] },
+    "text": { "label": "Text faces", "slots": ["text", "display"] },
+    "display-classic": { "label": "Display · classic", "slots": ["display"] },
+    "display-trendy": { "label": "Display · trendy", "slots": ["display"] },
+    "mono": { "label": "Mono", "slots": ["mono", "display"] },
+    "decorative": { "label": "Decorative", "slots": ["display"] }
+  },
+  "families": [
+    { "id": "inter", "family": "Inter", "shelf": "compact-sans", "tab": "sans", "lucky": true },
+    { "id": "inter-tight", "family": "Inter Tight", "shelf": "compact-sans", "tab": "sans", "lucky": true },
+    { "id": "arimo", "family": "Arimo", "shelf": "compact-sans", "tab": "sans", "lucky": true },
+    { "id": "archivo", "family": "Archivo", "shelf": "compact-sans", "tab": "sans", "lucky": true },
+    { "id": "schibsted-grotesk", "family": "Schibsted Grotesk", "shelf": "compact-sans", "tab": "sans", "lucky": true },
+    { "id": "instrument-sans", "family": "Instrument Sans", "shelf": "compact-sans", "tab": "sans", "lucky": true },
+    { "id": "geist", "family": "Geist", "shelf": "compact-sans", "tab": "sans", "lucky": true },
+    { "id": "mona-sans", "family": "Mona Sans", "shelf": "compact-sans", "tab": "sans", "lucky": true },
+
+    { "id": "public-sans", "family": "Public Sans", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "roboto", "family": "Roboto", "shelf": "text", "tab": "sans", "lucky": false, "note": "CERN web face (home.cern)" },
+    { "id": "source-sans-3", "family": "Source Sans 3", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "libre-franklin", "family": "Libre Franklin", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "manrope", "family": "Manrope", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "atkinson-hyperlegible-next", "family": "Atkinson Hyperlegible Next", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "source-serif-4", "family": "Source Serif 4", "shelf": "text", "tab": "serif", "lucky": true },
+
+    { "id": "eb-garamond", "family": "EB Garamond", "shelf": "display-classic", "tab": "serif", "lucky": true },
+    { "id": "cormorant-garamond", "family": "Cormorant Garamond", "shelf": "display-classic", "tab": "serif", "lucky": true },
+    { "id": "libre-baskerville", "family": "Libre Baskerville", "shelf": "display-classic", "tab": "serif", "lucky": true },
+    { "id": "jost", "family": "Jost", "shelf": "display-classic", "tab": "sans", "lucky": true },
+    { "id": "newsreader", "family": "Newsreader", "shelf": "display-classic", "tab": "serif", "lucky": true },
+
+    { "id": "fraunces", "family": "Fraunces", "shelf": "display-trendy", "tab": "serif", "lucky": true },
+    { "id": "bricolage-grotesque", "family": "Bricolage Grotesque", "shelf": "display-trendy", "tab": "sans", "lucky": true },
+    { "id": "syne", "family": "Syne", "shelf": "display-trendy", "tab": "decorative", "lucky": true },
+    { "id": "unbounded", "family": "Unbounded", "shelf": "display-trendy", "tab": "decorative", "lucky": true },
+    { "id": "space-grotesk", "family": "Space Grotesk", "shelf": "display-trendy", "tab": "sans", "lucky": true },
+    { "id": "big-shoulders", "family": "Big Shoulders", "shelf": "display-trendy", "tab": "decorative", "lucky": true, "note": "Picked as 'Big Shoulders Display'; Google Fonts merged the Display and Text cuts into one 'Big Shoulders' family with an opsz axis." },
+    { "id": "young-serif", "family": "Young Serif", "shelf": "display-trendy", "tab": "serif", "lucky": true },
+    { "id": "anton", "family": "Anton", "shelf": "display-trendy", "tab": "decorative", "lucky": true },
+    { "id": "bebas-neue", "family": "Bebas Neue", "shelf": "display-trendy", "tab": "decorative", "lucky": true },
+
+    { "id": "jetbrains-mono", "family": "JetBrains Mono", "shelf": "mono", "tab": "mono", "lucky": true },
+    { "id": "ibm-plex-mono", "family": "IBM Plex Mono", "shelf": "mono", "tab": "mono", "lucky": true },
+    { "id": "dm-mono", "family": "DM Mono", "shelf": "mono", "tab": "mono", "lucky": false, "note": "NASA brand: numbers and labels (Nov 2026)" },
+    { "id": "geist-mono", "family": "Geist Mono", "shelf": "mono", "tab": "mono", "lucky": true },
+    { "id": "space-mono", "family": "Space Mono", "shelf": "mono", "tab": "mono", "lucky": true },
+
+    { "id": "hanken-grotesk", "family": "Hanken Grotesk", "shelf": "compact-sans", "tab": "sans", "lucky": false },
+    { "id": "plus-jakarta-sans", "family": "Plus Jakarta Sans", "shelf": "compact-sans", "tab": "sans", "lucky": false },
+    { "id": "playfair-display", "family": "Playfair Display", "shelf": "display-classic", "tab": "serif", "lucky": false },
+    { "id": "cinzel", "family": "Cinzel", "shelf": "display-classic", "tab": "decorative", "lucky": false },
+    { "id": "instrument-serif", "family": "Instrument Serif", "shelf": "display-classic", "tab": "serif", "lucky": false }
+,
+
+    { "id": "dm-sans", "family": "DM Sans", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "work-sans", "family": "Work Sans", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "figtree", "family": "Figtree", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "ibm-plex-sans", "family": "IBM Plex Sans", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "rubik", "family": "Rubik", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "lexend", "family": "Lexend", "shelf": "text", "tab": "sans", "lucky": true },
+    { "id": "lora", "family": "Lora", "shelf": "text", "tab": "serif", "lucky": true },
+    { "id": "merriweather", "family": "Merriweather", "shelf": "text", "tab": "serif", "lucky": true },
+    { "id": "literata", "family": "Literata", "shelf": "text", "tab": "serif", "lucky": true },
+    { "id": "crimson-pro", "family": "Crimson Pro", "shelf": "text", "tab": "serif", "lucky": true },
+    { "id": "ibm-plex-serif", "family": "IBM Plex Serif", "shelf": "text", "tab": "serif", "lucky": true },
+    { "id": "gelasio", "family": "Gelasio", "shelf": "text", "tab": "serif", "lucky": true },
+    { "id": "bodoni-moda", "family": "Bodoni Moda", "shelf": "display-classic", "tab": "serif", "lucky": true },
+    { "id": "dm-serif-display", "family": "DM Serif Display", "shelf": "display-classic", "tab": "serif", "lucky": true },
+    { "id": "oswald", "family": "Oswald", "shelf": "decorative", "tab": "decorative", "lucky": false },
+    { "id": "archivo-black", "family": "Archivo Black", "shelf": "decorative", "tab": "decorative", "lucky": false },
+    { "id": "abril-fatface", "family": "Abril Fatface", "shelf": "decorative", "tab": "decorative", "lucky": false },
+    { "id": "alfa-slab-one", "family": "Alfa Slab One", "shelf": "decorative", "tab": "decorative", "lucky": false },
+    { "id": "pacifico", "family": "Pacifico", "shelf": "decorative", "tab": "decorative", "lucky": false },
+    { "id": "caveat", "family": "Caveat", "shelf": "decorative", "tab": "decorative", "lucky": false },
+    { "id": "permanent-marker", "family": "Permanent Marker", "shelf": "decorative", "tab": "decorative", "lucky": false },
+    { "id": "fredoka", "family": "Fredoka", "shelf": "decorative", "tab": "decorative", "lucky": false },
+    { "id": "lilita-one", "family": "Lilita One", "shelf": "decorative", "tab": "decorative", "lucky": false },
+    { "id": "bungee", "family": "Bungee", "shelf": "decorative", "tab": "decorative", "lucky": false }
+  ],
+  "systemFallbacks": {
+    "about": "Local fonts the metric-matched fallback aliases stand on while a web font loads (the capsize / next/font method). Measured from this machine's C:/Windows/Fonts by build-library.mjs; metrics only, no files.",
+    "sans": { "family": "Arial", "local": ["Arial", "ArialMT"], "localItalic": ["Arial Italic", "Arial-ItalicMT"], "file": "C:/Windows/Fonts/arial.ttf" },
+    "serif": { "family": "Times New Roman", "local": ["Times New Roman", "TimesNewRomanPSMT"], "localItalic": ["Times New Roman Italic", "TimesNewRomanPS-ItalicMT"], "file": "C:/Windows/Fonts/times.ttf" },
+    "mono": { "family": "Courier New", "local": ["Courier New", "CourierNewPSMT"], "localItalic": ["Courier New Italic", "CourierNewPS-ItalicMT"], "file": "C:/Windows/Fonts/cour.ttf" }
+  }
+}

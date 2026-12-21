@@ -1,0 +1,73 @@
+Disc to Brain: third-party notices
+
+Fonts (from the Fournee font library, commit 6ec446e). Each family's full licence text is kept beside its files
+(walkthrough/vendor/fontdant/fonts/<id>/LICENSE.txt for the fonts the public page ships;
+walkthrough-admin/vendor/fontdant/fonts/<id>/LICENSE.txt for the whole library, used only by the private admin page).
+The fonts are used unmodified. Reserved Font Names are kept: no font is renamed or sold on its own.
+
+- abril-fatface: SIL Open Font License 1.1. Copyright (c) 2011, TypeTogether (www.type-together.com),
+- alfa-slab-one: SIL Open Font License 1.1. Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name "Alfa Slab".
+- anton: SIL Open Font License 1.1. Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+- archivo: SIL Open Font License 1.1. Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+- archivo-black: SIL Open Font License 1.1. Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)
+- arimo: SIL Open Font License 1.1. Copyright 2026 The Arimo Project Authors (https://github.com/googlefonts/arimo)
+- atkinson-hyperlegible-next: SIL Open Font License 1.1. Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+- bebas-neue: SIL Open Font License 1.1. Copyright © 2010 by Dharma Type.
+- big-shoulders: SIL Open Font License 1.1. Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)
+- bodoni-moda: SIL Open Font License 1.1. Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
+- bricolage-grotesque: SIL Open Font License 1.1. Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)
+- bungee: SIL Open Font License 1.1. Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
+- caveat: SIL Open Font License 1.1. Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+- cinzel: SIL Open Font License 1.1. Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)
+- cormorant-garamond: SIL Open Font License 1.1. Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
+- crimson-pro: SIL Open Font License 1.1. Copyright 2018 The Crimson Pro Project Authors (https://github.com/Fonthausen/CrimsonPro)
+- dm-mono: SIL Open Font License 1.1. Copyright 2020 The DM Mono Project Authors (https://www.github.com/googlefonts/dm-mono)
+- dm-sans: SIL Open Font License 1.1. Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+- dm-serif-display: SIL Open Font License 1.1. Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries. Copyright 2019 Google LLC.
+- eb-garamond: SIL Open Font License 1.1. Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)
+- figtree: SIL Open Font License 1.1. Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+- fraunces: SIL Open Font License 1.1. Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)
+- fredoka: SIL Open Font License 1.1. Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+- geist: SIL Open Font License 1.1. Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+- geist-mono: SIL Open Font License 1.1. Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
+- gelasio: SIL Open Font License 1.1. Copyright 2022 The Gelasio Project Authors (https://github.com/SorkinType/Gelasio)
+- hanken-grotesk: SIL Open Font License 1.1. Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
+- ibm-plex-mono: SIL Open Font License 1.1. Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+- ibm-plex-sans: SIL Open Font License 1.1. Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+- ibm-plex-serif: SIL Open Font License 1.1. Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"
+- instrument-sans: SIL Open Font License 1.1. Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)
+- instrument-serif: SIL Open Font License 1.1. Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+- inter: SIL Open Font License 1.1. Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+- inter-tight: SIL Open Font License 1.1. Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+- jetbrains-mono: SIL Open Font License 1.1. Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+- jost: SIL Open Font License 1.1. Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)
+- lexend: SIL Open Font License 1.1. Copyright 2018 The Lexend Project Authors (https://github.com/googlefonts/lexend), with Reserved Font Name “RevReading Lexend”.
+- libre-baskerville: SIL Open Font License 1.1. Copyright 2012 The Libre Baskerville Project Authors (https://github.com/impallari/Libre-Baskerville) with Reserved Font Name Libre Baskerville.
+- libre-franklin: SIL Open Font License 1.1. Copyright 2020 The Libre Franklin Project Authors (https://github.com/googlefonts/Libre-Franklin)
+- lilita-one: SIL Open Font License 1.1. Copyright (c) 2011 Juan Montoreano (juan@remolacha.biz),
+- literata: SIL Open Font License 1.1. Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
+- lora: SIL Open Font License 1.1. Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".
+- manrope: SIL Open Font License 1.1. Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+- merriweather: SIL Open Font License 1.1. Copyright 2020 The Merriweather Project Authors (https://github.com/EbenSorkin/Merriweather4) with Reserved Font Name "Merriweather".
+- mona-sans: SIL Open Font License 1.1. Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
+- newsreader: SIL Open Font License 1.1. Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+- oswald: SIL Open Font License 1.1. Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)
+- pacifico: SIL Open Font License 1.1. Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+- permanent-marker: Apache License 2.0.
+- playfair-display: SIL Open Font License 1.1. Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name "Playfair Display"
+- plus-jakarta-sans: SIL Open Font License 1.1. Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)
+- public-sans: SIL Open Font License 1.1. Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)
+- roboto: SIL Open Font License 1.1. Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
+- rubik: SIL Open Font License 1.1. Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+- schibsted-grotesk: SIL Open Font License 1.1. Copyright 2023 The Schibsted-Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+- source-sans-3: SIL Open Font License 1.1. Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.
+- source-serif-4: SIL Open Font License 1.1. Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)
+- space-grotesk: SIL Open Font License 1.1. Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+- space-mono: SIL Open Font License 1.1. Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)
+- syne: SIL Open Font License 1.1. Copyright 2017 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)
+- unbounded: SIL Open Font License 1.1. Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)
+- work-sans: SIL Open Font License 1.1. Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)
+- young-serif: SIL Open Font License 1.1. Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)
+
+Colour and type system: Fournee (frosting, fontdant, kitchen), copied unmodified; see walkthrough/vendor/FOURNEE-LICENSE.txt.
+Other notices: LEGAL.md, page/THIRD-PARTY.md.

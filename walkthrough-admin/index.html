@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disc to Brain: set the look (private)</title>
+<link rel="stylesheet" href="vendor/panel/frosting.css">
+<link rel="stylesheet" href="vendor/panel/fontdant.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar">
+  <p class="fd-heading-sm">Set the look of the step-by-step page <span class="fd-caption">(private; this page is never published)</span></p>
+  <button type="button" id="fournee-btn" class="icon-btn" title="Fournee settings" aria-label="Fournee settings" aria-expanded="false" aria-controls="drawer"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="rotate(-14 12 12)" d="M5.5 10.6C3.4 10.4 2.6 8 3.7 6.2 5 4.1 8.3 3 12 3s7 1.1 8.3 3.2c1.1 1.8.3 4.2-1.8 4.4v8.9a1.5 1.5 0 0 1-1.5 1.5H7a1.5 1.5 0 0 1-1.5-1.5z"/></svg></button>
+</header>
+<main class="stage">
+  <iframe id="preview" title="The step-by-step page, as visitors see it" src="../walkthrough/index.html"></iframe>
+</main>
+<div id="scrim" hidden></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-label="Fournee settings" hidden>
+  <div id="resize" role="separator" aria-orientation="vertical" tabindex="0"
+       aria-label="Drag to resize the settings panel. Double-click to reset." title="Drag to resize, double-click to reset"></div>
+  <div class="drawer-head">
+    <h2 class="fd-heading-md">Fournee settings</h2>
+    <button type="button" id="close-btn" class="fd-ui--button text-btn">Close</button>
+  </div>
+  <section class="drawer-body">
+    <h3 class="fd-heading-sm">Look</h3>
+    <p class="fd-ui-sm">Changes show on the page behind this panel as you go. Nothing is kept until you press Publish in step 4 (Expo). Closing without publishing puts the published look back.</p>
+    <p id="status" class="fd-ui" role="status"></p>
+    <div id="panel"></div>
+  </section>
+</aside>
+<script src="admin.js"></script>
+</body>
+</html>
