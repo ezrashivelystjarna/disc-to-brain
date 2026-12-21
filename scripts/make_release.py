@@ -2,7 +2,7 @@
 """Build the Windows download: dist/disc-to-brain-windows.zip.
 Holds only what a user needs: the launcher, the walkthrough page (public files only, never the
 look-setting admin), LICENSE, NOTICE and a short read-me. No scans, weights or test data.
-Usage: python scripts/make_release.py [--version 0.1.0]"""
+Usage: python scripts/make_release.py [--version 0.1.1]"""
 import argparse
 import zipfile
 from pathlib import Path
@@ -52,6 +52,6 @@ def build(version: str, dest: Path) -> Path:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--version", default="0.1.0")
+    ap.add_argument("--version", default="0.1.1")
     a = ap.parse_args()
     print(build(a.version, ROOT / "dist" / "disc-to-brain-windows.zip"))

@@ -8,7 +8,7 @@ All of it happens on your own computer. Your scan is never uploaded, and the lab
 
 **Start here:** [the step-by-step walkthrough](https://disc.tools.ezrashively.com). It covers everything from copying the disc to the finished brain, with a picture for each step. You never type a command. Windows only for now.
 
-**Download:** [v0.1.0](https://github.com/ezrashivelystjarna/disc-to-brain/releases/tag/v0.1.0)
+**Download:** [latest release](https://github.com/ezrashivelystjarna/disc-to-brain/releases/latest)
 
 ## How it works
 

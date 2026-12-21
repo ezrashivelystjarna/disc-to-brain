@@ -6,6 +6,13 @@ All notable changes to Disc to Brain. Format: [Keep a Changelog](https://keepach
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-21
+
+### Changed
+- Plainer wording everywhere: the walkthrough, every launcher message, the README.txt in your results folder and READ ME FIRST in the zip.
+- The walkthrough has real screenshots for every step and says it was tested with Docker Desktop 4.103.
+- The Windows warning step matches the box Windows shows for the launcher (click Run), with the blue "protected your PC" box as the fallback.
+
 ## [0.1.0] - 2026-12-21
 
 ### Added

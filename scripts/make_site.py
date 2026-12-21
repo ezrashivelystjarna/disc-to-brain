@@ -2,7 +2,7 @@
 """Build the public walkthrough site into dist/site: the walkthrough page (never the
 look-setting admin) plus the Windows download at download/disc-to-brain-windows.zip.
 Deploy: npx wrangler pages deploy dist/site --project-name disc-to-brain
-Usage: python scripts/make_site.py [--version 0.1.0]"""
+Usage: python scripts/make_site.py [--version 0.1.1]"""
 import argparse
 import shutil
 import sys
@@ -29,5 +29,5 @@ def build(version: str, site: Path = SITE) -> Path:
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--version", default="0.1.0")
+    ap.add_argument("--version", default="0.1.1")
     print(build(ap.parse_args().version))
