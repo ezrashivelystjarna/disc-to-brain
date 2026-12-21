@@ -49,7 +49,9 @@ jobs:
           python testdata/make_dicom.py
       - name: fetch weights (separate step, no scan mounted)
         run: |
-          mkdir -p weights/dipy
+          # the container runs as a non-root user; on a Linux host the mounted folders must be writable to it
+          mkdir -p weights/dipy out/testdiscs
+          chmod -R a+rwx weights out
           docker run --rm -v "$PWD/weights/dipy:/weights" dtb-ci:latest fetch
       - name: run both discs and check labels
         run: python scripts/run_testdiscs.py --image dtb-ci:latest --mem 6g --threads 4
