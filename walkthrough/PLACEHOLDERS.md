@@ -10,4 +10,4 @@ taken with no personal information on screen:
 copy-disc, docker-download, docker-installer, docker-installing, docker-running, smartscreen,
 folder-picker, progress, results. (explorer-drop done 2026-12-20: img/explorer-loaded.webp from the live Brain Explorer.)
 
-Also to fill in when known: the download link (step 4).
+Download link (step 4): done 2026-12-20, served from the same site at download/disc-to-brain-windows.zip (scripts/make_site.py).

@@ -114,6 +114,16 @@ def test_missing_image_goes_through_the_build_hook(tmp_path):
     rc, out, log = run(tmp_path, "noimage")
     assert rc == 0, out
     assert any(l.startswith("build ") for l in log.splitlines())
+    # with a registry set, the download is tried first and its failure falls back to the build
+    assert any(l.startswith("pull ") for l in log.splitlines())
+
+
+def test_missing_image_is_downloaded_from_the_registry(tmp_path):
+    rc, out, log = run(tmp_path, "pullok")
+    assert rc == 0, out
+    lines = log.splitlines()
+    assert any(l.startswith("pull -q ghcr.io/ezrashivelystjarna/disc-to-brain:") for l in lines)
+    assert not any(l.startswith("build ") for l in lines)
 
 
 @pytest.mark.parametrize("folder", ["OneDrive", "OneDrive - Contoso", "iCloudDrive", "iCloud Drive"])

@@ -11,3 +11,5 @@ testdata/*
 !testdata/fetch_t1.py
 !testdata/make_dicom.py
 !testdata/test_dicom.py
+tmp/
+dist/

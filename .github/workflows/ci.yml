@@ -1,0 +1,65 @@
+# SPDX-License-Identifier: Apache-2.0
+# Checks on every push and pull request. Public test data only; no real scans ever.
+name: ci
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"   # weekly: catches a new Docker Desktop release
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: tests (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]   # windows runs the launcher tests with a stubbed docker
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: python -m pytest tests -q
+
+  image:
+    name: build image and run both test discs (6 GB, no network)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - uses: docker/setup-buildx-action@v3
+      - name: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: dtb-ci:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: make the public test discs (OpenNeuro ds000030, CC0)
+        run: |
+          python testdata/fetch_t1.py
+          python testdata/make_dicom.py
+      - name: fetch weights (separate step, no scan mounted)
+        run: |
+          mkdir -p weights/dipy
+          docker run --rm -v "$PWD/weights/dipy:/weights" dtb-ci:latest fetch
+      - name: run both discs and check labels
+        run: python scripts/run_testdiscs.py --image dtb-ci:latest --mem 6g --threads 4
+
+  docker-desktop-version:
+    name: walkthrough names a current Docker Desktop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/check_docker_desktop.py

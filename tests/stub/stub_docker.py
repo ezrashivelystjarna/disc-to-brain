@@ -28,7 +28,18 @@ if args[:1] == ["info"]:
         sys.exit(1)
     print(4294967296 if scenario == "lowmem" else 8000000000)
 elif args[:2] == ["image", "inspect"]:
-    sys.exit(1 if scenario == "noimage" and not Path(os.environ["DTB_STUB_LOG"] + ".built").exists() else 0)
+    log = os.environ["DTB_STUB_LOG"]
+    if scenario == "noimage":
+        sys.exit(0 if Path(log + ".built").exists() else 1)
+    if scenario == "pullok":
+        sys.exit(0 if Path(log + ".pulled").exists() else 1)
+    sys.exit(0)
+elif args[:1] == ["pull"]:
+    if scenario == "pullok":
+        Path(os.environ["DTB_STUB_LOG"] + ".pulled").write_text("1")
+        sys.exit(0)
+    sys.stderr.write("error: pull access denied or no network\n")
+    sys.exit(1)
 elif args[:1] == ["build"]:
     Path(os.environ["DTB_STUB_LOG"] + ".built").write_text("1")
     print("stub build")

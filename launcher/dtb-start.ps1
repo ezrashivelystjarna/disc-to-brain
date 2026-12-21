@@ -136,9 +136,12 @@ if ($env:DTB_IMAGE) { $image = $env:DTB_IMAGE }
 if ($LASTEXITCODE -ne 0) {
     Say 'Getting the program ready (first time only, this can take several minutes)...'
     $tar = Join-Path $root 'image\disc-to-brain-image.tar'
-    if ($pull) { & $docker pull -q $pull 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0) { & $docker tag $pull $image } }  # HOOK: set pull= in image.cfg once a registry exists
-    elseif (Test-Path $tar) { & $docker load -q -i $tar 2>&1 | Out-Null }
-    elseif (Test-Path (Join-Path $root 'Dockerfile')) { & $docker build -q -t $image $root 2>&1 | Out-Null }
+    if ($pull) { & $docker pull -q $pull 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0 -and $pull -ne $image) { & $docker tag $pull $image 2>&1 | Out-Null } }
+    & $docker image inspect $image *> $null
+    if ($LASTEXITCODE -ne 0) {  # download failed or no registry: use a saved copy, or build it here
+        if (Test-Path $tar) { & $docker load -q -i $tar 2>&1 | Out-Null }
+        elseif (Test-Path (Join-Path $root 'Dockerfile')) { & $docker build -q -t $image $root 2>&1 | Out-Null }
+    }
     & $docker image inspect $image *> $null
     if ($LASTEXITCODE -ne 0) {
         Stop-With 'E09' 'The program could not be set up. Check your internet connection and that Docker is running, then try again.' $null
