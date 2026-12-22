@@ -1,0 +1,5 @@
+{
+  "about": "How Fournee's scripts/upgrade-apps.mjs updates this repo (it has no root package.json).",
+  "update": "node scripts/vendor_admin.mjs",
+  "test": "npm --prefix page ci --no-audit --no-fund && python -m pytest tests -q"
+}

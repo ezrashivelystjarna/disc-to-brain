@@ -1,0 +1,42 @@
+{
+  "fournee": "1.8.0 eb9cfcc",
+  "scripts": [
+    "tokens.js",
+    "readability.js",
+    "gallery.js",
+    "fills.js",
+    "store.js",
+    "picker.js",
+    "panel.js",
+    "type-tokens.js",
+    "library.js",
+    "fontface.js",
+    "typecheck.js",
+    "licence.js",
+    "fd-gallery.js",
+    "emit.js",
+    "recipe.js",
+    "fd-panel.js",
+    "sprinkles.js",
+    "standards.js",
+    "pass.js",
+    "passview.js",
+    "shell.js",
+    "point.js",
+    "update.js",
+    "steps.js"
+  ],
+  "styles": [
+    "panel.css",
+    "fd-panel.css",
+    "shell.css",
+    "passview.css",
+    "update.css"
+  ],
+  "extras": [
+    "metrics.js",
+    "apply.js",
+    "fournee-mark.svg",
+    "load-panel.js"
+  ]
+}

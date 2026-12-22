@@ -1,0 +1,15 @@
+/* Fournée update dot (kitchen/src/update.js): "Fournée 1.x is out", shown only when a newer release exists.
+   Colour from Frosting role tokens, type inherited from the panel (Fontdant), never under 12px. */
+.fournee-update {
+  display: inline-flex; align-items: center; gap: .45em;
+  font: inherit; font-size: max(12px, var(--fd-step-sm, .8125rem)); line-height: 1.3;
+  color: var(--fr-accent-text); text-decoration: none;
+  padding: .2em .6em; border-radius: 999px;
+  border: 1px solid var(--fr-border); background: var(--fr-surface);
+}
+.fournee-update:hover { color: var(--fr-accent-text-hover, var(--fr-accent-text)); border-color: var(--fr-border-strong, var(--fr-border)); text-decoration: underline; }
+.fournee-update:focus-visible { outline: 2px solid var(--fr-accent); outline-offset: 2px; }
+.fournee-update__dot {
+  flex: none; width: .55em; height: .55em; min-width: 6px; min-height: 6px; border-radius: 50%;
+  background: var(--fr-accent);
+}

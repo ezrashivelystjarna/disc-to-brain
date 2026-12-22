@@ -34,6 +34,24 @@ const tabs = await page.locator(".mise-shell__label").allTextContents();
 check(JSON.stringify(tabs) === JSON.stringify(["Frosting", "Fontdant", "Spec", "Expo"]), "the four steps are present: " + tabs.join(", "));
 check(seen.some((u) => u.endsWith("/steps.js")), "panel scripts load once the drawer opens");
 
+// Fournee 1.8, point at it: hovering the page in the preview labels its colour role; right-click opens that role's popover here
+await page.waitForFunction(() => !!document.getElementById("preview").contentWindow.KitchenPoint, null, { timeout: 15000 });
+const h1 = await page.frameLocator("#preview").locator("h1").boundingBox();
+await page.mouse.move(h1.x + 10, h1.y + h1.height / 2); await page.waitForTimeout(150);
+await page.mouse.move(h1.x + 14, h1.y + h1.height / 2); await page.waitForTimeout(300);
+const plabel = await page.evaluate(() => { const l = document.getElementById("preview").contentDocument.querySelector(".mise-pointlabel"); return l && l.getClientRects().length ? l.textContent : ""; });
+check(plabel !== "", "hovering the page labels its colour role (" + plabel + ")");
+check(await page.evaluate(() => getComputedStyle(document.getElementById("preview").contentDocument.querySelector(".mise-pointlabel")).position) === "fixed", "the label is styled (shell.css reached the preview)");
+await page.mouse.click(h1.x + 14, h1.y + h1.height / 2, { button: "right" }); await page.waitForTimeout(300);
+const menuItems = page.frameLocator("#preview").locator(".mise-pointmenu [data-pointrole]");
+if (await menuItems.count()) { await menuItems.first().click(); await page.waitForTimeout(300); }
+const pk = await page.evaluate(() => { const e = [...document.querySelectorAll("[data-fr-picker]")].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top }; });
+check(!!pk, "right-click on the page opens the colour popover");
+check(!!pk && Math.abs(pk.y - (h1.y + h1.height / 2)) < 500, "the popover opens near the pointer (" + JSON.stringify(pk) + ")");
+await page.keyboard.press("Escape");
+await page.waitForFunction(() => ![...document.querySelectorAll("[data-fr-picker]")].some((x) => x.getClientRects().length), null, { timeout: 5000 }).catch(() => {});
+if (await page.isHidden("#drawer")) { await page.click("#fournee-btn"); await page.waitForSelector(".fr-pal__lucky"); }
+
 // closing without Publish restores the look
 await page.click(".fr-pal__lucky");
 await page.waitForFunction(() => document.getElementById("preview").contentDocument.documentElement.style.length > 0);

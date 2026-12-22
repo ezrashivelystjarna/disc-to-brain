@@ -43,7 +43,7 @@
         push('leading', String(at(r.leading == null ? 1.3 : r.leading, m)));
         push('tracking', String(at(r.tracking == null ? '0' : r.tracking, m)));
         push('numeric', r.tnum ? 'tabular-nums' : 'normal');
-        push('transform', r.case === 'upper' ? 'uppercase' : r.case === 'lower' ? 'lowercase' : 'none');
+        push('transform', r.case === 'upper' ? 'uppercase' : r.case === 'lower' ? 'lowercase' : r.case === 'capitalize' ? 'capitalize' : 'none');
         push('style', r.italic ? 'italic' : 'normal');
       });
       classes.push('.' + p + '-' + n + ' {\n  font-family: var(--' + p + '-' + n + '-family); font-size: var(--' + p + '-' + n + '-size); font-weight: var(--' + p + '-' + n + '-weight);\n  line-height: var(--' + p + '-' + n + '-leading); letter-spacing: var(--' + p + '-' + n + '-tracking); font-variant-numeric: var(--' + p + '-' + n + '-numeric);\n  text-transform: var(--' + p + '-' + n + '-transform); font-style: var(--' + p + '-' + n + '-style); font-synthesis: none;' + (at(face, T.defaultMode) === 'mono' ? ' overflow-wrap: anywhere;' : '') + '\n}');

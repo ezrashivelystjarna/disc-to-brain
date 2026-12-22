@@ -13,12 +13,24 @@
      Fit and Publish live in the later steps, which drive this panel through setDraft / setStandard / publish …
    Since v1.3.0 calculated roles (tokens.json `calc`) follow the base roles: every change re-runs FrostingColor.complete;
    editing a calculated swatch records draft.overrides[role], "Use calculated" clears it, and a new look or Reset clears all.
-   Needs FrostingTokens, FrostingColor, FrostingGallery, FrostingStore (FrostingFills, KitchenStandards optional). */
+   Since v1.8.0 a role's swatch opens the shared colour popover (FrostingPicker, src/picker.js: lighter/darker bar, ◐ colour
+   theory, every suggestion checked against the role's contracts). When picker.js is not on the page, panel.js loads it from
+   beside itself; if that fails the swatch falls back to the browser's colour picker. mount() also returns roles(),
+   highlight(names), openPicker(name, anchor) and closePicker(), for pointing at the page (kitchen/src/point.js).
+   Needs FrostingTokens, FrostingColor, FrostingGallery, FrostingStore (FrostingFills, KitchenStandards, FrostingPicker optional). */
 (function (root) {
   'use strict';
   var C = root.FrostingColor, G = root.FrostingGallery, T = root.FrostingTokens;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var same = function (a, b) { return JSON.stringify(a || null) === JSON.stringify(b || null); };
+  // the colour popover (v1.8.0) lives in picker.js beside this file; load it once if the page didn't
+  (function loadPicker() {
+    if (typeof document === 'undefined' || root.FrostingPicker) return;
+    var me = document.currentScript, src = me && me.src;
+    if (!src || !/panel\.js(\?.*)?$/.test(src) || document.querySelector('script[data-fr-picker-auto]')) return;
+    var s = document.createElement('script'); s.src = src.replace(/panel\.js(\?.*)?$/, 'picker.js$1'); s.async = false; s.setAttribute('data-fr-picker-auto', '');
+    (document.head || document.documentElement).appendChild(s);
+  })();
 
   var TEMPLATE =
     '<div class="fr-pal" tabindex="-1">' +
@@ -113,12 +125,15 @@
         [$('[data-k="' + k + '"]'), $('[data-hex="' + k + '"]')].forEach(function (i) { if (i && i !== document.activeElement && typeof state.draft[k] === 'string') i.value = state.draft[k]; });
       });
     }
+    function paintColors(d) {   // a complete look's colours onto the target, nothing else
+      roleNames.forEach(function (k) { if (typeof d[k] === 'string') target.style.setProperty(prefix + k, d[k]); });
+      var cv = C.channelVars ? C.channelVars(d, pfx) : {};   // --<p>-accent-h/-s/-l follow the accent (v1.3.0)
+      Object.keys(cv).forEach(function (k) { target.style.setProperty(k, cv[k]); });
+      if (F) F.apply(target, d.fills || {}, pfx, roleNames);
+    }
     function apply() {
       recalc(); syncCalc();
-      roleNames.forEach(function (k) { if (typeof state.draft[k] === 'string') target.style.setProperty(prefix + k, state.draft[k]); });
-      var cv = C.channelVars ? C.channelVars(state.draft, pfx) : {};   // --<p>-accent-h/-s/-l follow the accent (v1.3.0)
-      Object.keys(cv).forEach(function (k) { target.style.setProperty(k, cv[k]); });
-      if (F) F.apply(target, fills(), pfx, roleNames);
+      paintColors(state.draft);
       if (opts.onChange) opts.onChange(state.draft);
     }
     function contracts() { var l = C.contracts(); return K && state.draft.standard ? K.contracts(state.draft.standard, l, true) : l; }
@@ -161,6 +176,7 @@
             (differs ? '<button type="button" class="fr-chip" data-backto="' + r.name + '" title="Follow the page again">↺ Page</button>' : '') + '</span>' : '') +
           (f ? gradEditor(r.name, f) : '') + '</div>';
       }).join('');
+      markPointed();
     }
     function card(item, i, isFav) {
       var c = item.colors, on = current && current.kind === (isFav ? 'fav' : 'preset') && current.i === i;
@@ -285,13 +301,16 @@
       if (s && F) { var p = s.split(':'), k = p[0], i = +p[1], v = t.value.toUpperCase(); var f = fills()[k]; if (!f || !C.HEX.test(v)) return; f.stops[i] = v; setFill(k, f); apply(); badge(); var pv = t.closest('.fr-grad').querySelector('.fr-grad__preview'); if (pv) pv.style.backgroundImage = fillCss(fills()[k]); handEdited(); return; }
       var an = t.getAttribute('data-anglenum'); if (an) { editFill(an, function (f) { f.angle = +t.value || 0; return f; }); return; }
       var k2 = t.getAttribute('data-k') || t.getAttribute('data-hex'); if (!k2) return;
-      fitting = null;   // editing by hand keeps what's on the page
       var v2 = t.value.trim(); if (!C.HEX.test(v2)) return;
-      state.draft[k2] = v2.toUpperCase();
-      if (calcSet[k2]) setOverride(k2, state.draft[k2]);   // a calculated role picked by hand stays put
-      var pair = t.hasAttribute('data-k') ? $('[data-hex="' + k2 + '"]') : $('[data-k="' + k2 + '"]'); if (pair) pair.value = state.draft[k2];
-      apply(); handEdited();
+      setRole(k2, v2, t);
     });
+    function setRole(k, v, from) {   // one role's colour by hand: the swatch, its hex field or the popover
+      fitting = null;   // editing by hand keeps what's on the page
+      state.draft[k] = v.toUpperCase();
+      if (calcSet[k]) setOverride(k, state.draft[k]);   // a calculated role picked by hand stays put
+      [$('[data-hex="' + k + '"]'), $('[data-k="' + k + '"]')].forEach(function (i) { if (i && i !== from) i.value = i.type === 'color' ? state.draft[k].toLowerCase() : state.draft[k]; });
+      apply(); handEdited();
+    }
     container.addEventListener('change', function (e) {
       var sp = e.target.getAttribute('data-space'); if (sp) editFill(sp, function (f) { f.space = e.target.value; return f; });
       if (e.target.hasAttribute('data-stop') || e.target.hasAttribute('data-k') || e.target.hasAttribute('data-hex')) { paintSwatches(); badge(); }
@@ -402,6 +421,72 @@
       opts.extras.mount($('[data-extrasbody]'));
     }
 
+    /* ── the colour popover (v1.8.0): a role's swatch opens FrostingPicker; check and fit come from the contracts that
+       name the role (hard ones), judged on the whole look with that colour in it (calculated roles re-fitted) ── */
+    var picker = null, pickerRole = null, pointed = [];
+    function roleOf(k) { return allRoles.filter(function (r) { return r.name === k; }).map(function (r) { return opts.labels && opts.labels[k] ? Object.assign({}, r, { label: opts.labels[k] }) : r; })[0]; }
+    function candidate(k, hex) {
+      var d = JSON.parse(JSON.stringify(state.draft)); d[k] = hex.toUpperCase();
+      if (calcSet[k]) { d.overrides = Object.assign({}, d.overrides || {}); d.overrides[k] = d[k]; }
+      return C.complete ? C.complete(d, { roles: allRoles, contracts: contracts() }) : d;
+    }
+    function rulesFor(k) { return contracts().filter(function (c) { return c.level !== 'warn' && (c.role === k || c.against === k); }); }
+    function checkRole(k, hex) {
+      var l = rulesFor(k); if (!l.length) return { ok: true };
+      var bad = C.check(candidate(k, hex), l).filter(function (r) { return !r.ok; });
+      return bad.length ? { ok: false, reason: bad.map(function (r) { return r.label + ' ' + r.ratio + ':1 (needs ' + r.min + ')'; }).join('; ') } : { ok: true };
+    }
+    function fitRole(k, hex) {   // the panel's own fitting (FrostingColor.fit): keep hue and saturation, move lightness the least
+      if (checkRole(k, hex).ok) return hex.toUpperCase();
+      var d = C.withDerived ? C.withDerived(candidate(k, hex)) : candidate(k, hex);
+      var rules = rulesFor(k).map(function (c) { var other = c.role === k ? c.against : c.role; return [d[other], c.min]; }).filter(function (r) { return C.HEX.test(r[0] || ''); });
+      if (!rules.length) return null;
+      var f = C.fit(hex, rules);
+      if (!f || !checkRole(k, f).ok) return null;
+      if (F && F.oklch(f)[1] < 0.02 && F.oklch(hex)[1] >= 0.04) return null;   // readable only as a grey: the suggestion is lost
+      return f.toUpperCase();
+    }
+    function swatchInput(k) { return $('.fr-sw [data-k="' + k + '"]'); }
+    function openPicker(k, anchor) {
+      var P = root.FrostingPicker, r = roleOf(k);
+      if (!P || !r || typeof state.draft[k] !== 'string') return null;
+      closePicker();
+      pickerRole = k;
+      picker = P.open({
+        anchor: anchor || swatchInput(k), hex: state.draft[k], label: r.label,
+        returnFocus: function () { return swatchInput(k); },
+        check: function (h) { return checkRole(k, h); },
+        fit: function (h) { return fitRole(k, h); },
+        onInput: function (h) { setRole(k, h); },
+        onPreview: function (h) { paintColors(h ? candidate(k, h) : state.draft); },
+        onCommit: function (h) { if (state.draft[k] !== h.toUpperCase()) setRole(k, h); paintSwatches(); badge(); },
+        onClose: function () { if (pickerRole === k) { picker = null; pickerRole = null; } },
+      });
+      return picker;
+    }
+    function closePicker() { if (picker) { var p = picker; picker = null; pickerRole = null; p.close(); } }
+    // a click on a role's swatch opens the popover instead of the browser's picker (which stays inside the popover)
+    container.addEventListener('click', function (e) {
+      var t = e.target;
+      if (!t.matches || !t.matches('.fr-sw input[type=color][data-k]') || !root.FrostingPicker) return;
+      e.preventDefault();
+      var k = t.getAttribute('data-k');
+      if (pickerRole === k) { closePicker(); return; }
+      openPicker(k, t);
+    });
+    function markPointed() {
+      el.swatches.querySelectorAll('.fr-sw').forEach(function (sw) {
+        var i = sw.querySelector('[data-k]'); sw.classList.toggle('is-pointed', !!i && pointed.indexOf(i.getAttribute('data-k')) >= 0);
+      });
+    }
+    function highlight(names) {
+      pointed = names == null ? [] : [].concat(names).filter(function (n) { return typeof n === 'string'; });
+      markPointed();
+      var first = pointed.map(swatchInput).filter(Boolean)[0];
+      if (first && first.closest('.fr-sw').scrollIntoView) first.closest('.fr-sw').scrollIntoView({ block: 'nearest' });
+    }
+    function rolesShown() { return roles.map(function (r) { return { name: r.name, label: r.label, hex: state.draft[r.name] }; }); }
+
     function init(loaded) {
       state.theme = loaded.theme; state.draft = JSON.parse(JSON.stringify(loaded.draft)); state.favorites = loaded.favorites || [];
       if (el.dial) el.dial.value = state.draft.standard || '';
@@ -430,8 +515,18 @@
     }
     function save() { return store ? store.saveDraft(state.draft) : Promise.resolve(); }
     function publish() { return save().then(function () { return store && store.publish(); }).then(function () { state.theme = JSON.parse(JSON.stringify(state.draft)); paintSwatches(); }); }
-    return { ready: ready, wear: wear, lucky: lucky, draft: function () { return state.draft; }, overrides: overrides, fit: function (id) { runFit(id || state.draft.standard); }, refresh: paint,
-      setDraft: setDraft, setStandard: setStandard, focusRole: focusRole, save: save, publish: publish, reset: resetDraft, pending: function () { return stable(state.draft) !== stable(state.theme); } };
+    /* paintLook(d): put a look's colours on the target and nothing else (no state, no onChange): the steps' hold to
+       compare paints "before" with it. published(): the look everyone sees now. */
+    function paintLook(d) {
+      d = C.complete ? C.complete(JSON.parse(JSON.stringify(d || {})), { roles: allRoles, contracts: C.contracts() }) : d;
+      roleNames.forEach(function (k) { if (typeof d[k] === 'string') target.style.setProperty(prefix + k, d[k]); });
+      var cv = C.channelVars ? C.channelVars(d, pfx) : {};
+      Object.keys(cv).forEach(function (k) { target.style.setProperty(k, cv[k]); });
+      if (F) F.apply(target, d.fills || {}, pfx, roleNames);
+    }
+    return { ready: ready, paintLook: paintLook, published: function () { return state.theme; }, target: target, wear: wear, lucky: lucky, draft: function () { return state.draft; }, overrides: overrides, fit: function (id) { runFit(id || state.draft.standard); }, refresh: paint,
+      setDraft: setDraft, setStandard: setStandard, focusRole: focusRole, save: save, publish: publish, reset: resetDraft, pending: function () { return stable(state.draft) !== stable(state.theme); },
+      roles: rolesShown, highlight: highlight, openPicker: openPicker, closePicker: closePicker };
     function stable(v) { return JSON.stringify(v, function (k, x) { return x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce(function (o, key) { o[key] = x[key]; return o; }, {}) : x; }); }
   }
 

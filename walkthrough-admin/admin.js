@@ -5,17 +5,12 @@
 (function () {
   'use strict';
   var BASE = 'vendor/panel/';
-  // Same order as SCRIPTS in scripts/vendor_admin.mjs (a test keeps them in step); apply.js comes last.
-  var SCRIPTS = ['tokens.js', 'readability.js', 'gallery.js', 'fills.js', 'store.js', 'panel.js', 'type-tokens.js', 'library.js',
-    'fontface.js', 'typecheck.js', 'licence.js', 'fd-gallery.js', 'emit.js', 'recipe.js', 'fd-panel.js', 'sprinkles.js',
-    'standards.js', 'pass.js', 'passview.js', 'shell.js', 'steps.js', 'apply.js'];
-  var STYLES = ['panel.css', 'fd-panel.css', 'shell.css', 'passview.css'];
   var FONTS_ADMIN = '/walkthrough-admin/vendor/fontdant/fonts';   // where this page serves the whole font library
   var FONTS_PUBLIC = 'vendor/fontdant/fonts';                      // how walkthrough/look.css names the font files
   var DEFAULT_W = 840, MIN_W = 560, KEEP = 48;
 
   var $ = function (id) { return document.getElementById(id); };
-  var btn = $('fournee-btn'), drawer = $('drawer'), scrim = $('scrim'), frame = $('preview'), statusEl = $('status');
+  var btn = $('fournee-btn'), drawer = $('drawer'), frame = $('preview'), statusEl = $('status');
   var loading = null, mounted = null, mounting = false;
 
   function say(msg, bad) { statusEl.textContent = msg; statusEl.classList.toggle('is-error', !!bad); }
@@ -27,15 +22,48 @@
       document.head.appendChild(s);
     });
   }
+  // Fournee owns the file list: load-panel.js reads panel-files.json (written by scripts/vendor_admin.mjs through Fournee's
+  // own vendor-panel.mjs) and loads it in order. apply.js (MiseApply, the recipe as CSS) is one of Fournee's extras: added after.
   function loadPanel() {
     if (!loading) {
-      loading = (function () {
-        STYLES.forEach(function (c) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + c; document.head.appendChild(l); });
-        return SCRIPTS.reduce(function (p, s) { return p.then(function () { return addScript(BASE + s); }); }, Promise.resolve());
-      })().catch(function (e) { loading = null; throw e; });
+      loading = addScript(BASE + 'load-panel.js')
+        .then(function () { return window.FourneePanel.load(BASE); })
+        .then(function () { return addScript(BASE + 'apply.js'); })
+        .catch(function (e) { loading = null; throw e; });
     }
     return loading;
   }
+
+  /* Point at it, change it (Fournee 1.8) inside the preview: the page behind is an iframe, whose pointer events this
+     document never sees, so a second KitchenPoint runs in the preview's own window (point.js and shell.css added to the
+     preview only while the drawer is open; the public page itself never loads them). Its popover opens here, so the
+     pointer position is moved from the preview's viewport into this one. */
+  var framePoint = null;
+  function pointInPreview(steps) {
+    var d = previewDoc(), fw = frame.contentWindow, frost = steps.frosting && steps.frosting();
+    if (!frost || !d || !fw) return;
+    var go = function () {
+      if (framePoint || !fw.KitchenPoint || drawer.hidden) return;
+      var shift = function (at) { var r = frame.getBoundingClientRect(); return at && at.nodeType !== 1 ? { x: at.x + r.left + frame.clientLeft, y: at.y + r.top + frame.clientTop } : at; };
+      framePoint = fw.KitchenPoint.mount({
+        container: $('panel'), target: frost.target,
+        frost: {
+          target: frost.target,
+          roles: function () { return frost.roles(); },
+          highlight: function (n) { return frost.highlight(n); },
+          openPicker: function (name, at) { return frost.openPicker(name, shift(at)); },
+          focusRole: frost.focusRole ? function (n) { return frost.focusRole(n); } : undefined
+        },
+        isOpen: function () { return !drawer.hidden; }
+      });
+    };
+    if (fw.KitchenPoint) return go();
+    var css = d.createElement('link'); css.rel = 'stylesheet'; css.href = new URL(BASE + 'shell.css', location.href).href; css.setAttribute('data-fournee-panel-file', '');
+    d.head.appendChild(css);
+    var js = d.createElement('script'); js.src = new URL(BASE + 'point.js', location.href).href; js.setAttribute('data-fournee-panel-file', '');
+    js.onload = go; d.head.appendChild(js);
+  }
+  function stopPointInPreview() { if (framePoint) { try { framePoint.destroy(); } catch (e) { /* the preview went away */ } framePoint = null; } }
 
   /* storage adapter: text under short keys in this browser's localStorage, promises both ways */
   var adapter = {
@@ -89,9 +117,11 @@
         name: 'Disc to Brain', client: 'Disc to Brain',
         designColors: function () { return base; },
         handoff: true, handoffName: 'Disc to Brain look',
+        updates: false,   // this page makes no requests off this machine; Fournee upgrades come through its scripts/upgrade-apps.mjs
         onPublished: function () { publish(holder.steps); }
       });
       holder.steps = steps; mounted = steps;
+      if (steps.ready) steps.ready.then(function () { pointInPreview(steps); });
       if (hasSaved()) return;
       return fetch('../walkthrough/look.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) { if (j && j.frosting && steps.load) steps.load(j); }).catch(function () {});
@@ -104,12 +134,13 @@
   function clamp(w) { return Math.round(Math.max(MIN_W, Math.min(w, window.innerWidth - KEEP))); }
   function setWidth(w) { width = clamp(w); drawer.style.width = width + 'px'; localStorage.setItem('dtb-drawer-w', String(width)); $('resize').setAttribute('aria-valuenow', String(width)); }
   function open() {
-    setWidth(width); scrim.hidden = false; drawer.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    setWidth(width); drawer.hidden = false; btn.setAttribute('aria-expanded', 'true');
     say(''); mountSteps(); $('close-btn').focus();
   }
   function close() {
     if (drawer.hidden) return;
-    drawer.hidden = true; scrim.hidden = true; btn.setAttribute('aria-expanded', 'false');
+    drawer.hidden = true; btn.setAttribute('aria-expanded', 'false');
+    stopPointInPreview();
     // closing without Publish: remove the draft, show the published look again, and start the panel fresh next time
     $('panel').textContent = ''; mounted = null; say('');
     restorePublished();
@@ -117,10 +148,7 @@
   }
   btn.addEventListener('click', open);
   $('close-btn').addEventListener('click', close);
-  var downOnScrim = false;
-  scrim.addEventListener('pointerdown', function () { downOnScrim = true; });
-  document.addEventListener('pointerup', function () { setTimeout(function () { downOnScrim = false; }, 0); });
-  scrim.addEventListener('click', function () { if (downOnScrim) close(); });
+  // The page behind stays undimmed and live (Fournee 1.7+): the drawer closes with Close or Esc only.
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drawer.hidden) close(); });
 
   var edge = $('resize'), dragging = false;

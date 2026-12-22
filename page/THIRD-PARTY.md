@@ -16,7 +16,7 @@ The NIfTI reader, mesh builder and STL writer are our own code (src/). Gzip read
 
 | Item | Licence | Source |
 |---|---|---|
-| Fournee Frosting colour tokens (frosting.css) and Fontdant type tokens (fontdant.css, fontdant-fonts.css) | MIT | C:/dev/GitHub/fournee, commit in vendor/FOURNEE-VERSION.txt; licence vendor/FOURNEE-LICENSE.txt |
+| Fournee Frosting colour tokens (frosting.css) and Fontdant type tokens (fontdant.css, fontdant-fonts.css) | Apache-2.0 | C:/dev/GitHub/fournee, version and commit in vendor/FOURNEE-VERSION.txt; licence vendor/FOURNEE-LICENSE.txt, notice vendor/FOURNEE-NOTICE.txt |
 | Inter (woff2) | SIL Open Font License 1.1 | vendor/fontdant/fonts/inter/LICENSE.txt |
 | JetBrains Mono (woff2) | SIL Open Font License 1.1 | vendor/fontdant/fonts/jetbrains-mono/LICENSE.txt |
 

@@ -88,3 +88,30 @@
 .fd-face__aa { font-size: max(12px, 1.6em); line-height: 1.1; color: var(--fr-text); }
 .fd-face__name { font-size: max(12px, .85em); line-height: 1.25; white-space: normal; overflow-wrap: anywhere; }
 .fd-face__maybe { font-style: normal; font-family: inherit; color: var(--fr-muted); }
+/* Fine-tune: the whole scale, then One style. Folded by default; the summary says how many styles are changed */
+.fd-pal__finesum { color: var(--fr-accent-text); font-weight: 600; }
+.fd-pal__fineh { font-size: max(12px, .85em); font-weight: 600; color: var(--fr-muted); margin: 14px 0 0; display: flex; align-items: center; gap: 6px; }
+.fd-styles { display: grid; gap: 10px; margin-top: 8px; }
+.fd-styles__roles { display: flex; flex-wrap: wrap; gap: 4px; }
+.fd-styles__role { font: inherit; font-size: max(12px, .85em); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--fr-border); background: var(--fr-bg); color: var(--fr-text); cursor: pointer; }
+.fd-styles__role[aria-pressed="true"] { background: var(--fr-surface); box-shadow: inset 0 0 0 2px var(--fr-accent); font-weight: 700; }
+.fd-styles__role:focus-visible, .fd-styles__undo:focus-visible { outline: 2px solid var(--fr-accent); outline-offset: 2px; }
+.fd-styles__dot { color: var(--fr-accent-text); font-size: max(12px, .8em); }
+.fd-styles__use { margin: 0; font-size: max(12px, .85em); color: var(--fr-muted); }
+.fd-styles__fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 10px; }
+.fd-styles__f { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 6px; align-items: center; align-content: start; font-size: max(12px, .9em); }
+.fd-styles__f > .fd-pal__label { grid-column: 1 / -1; }
+.fd-styles__f select, .fd-styles__f .fd-styles__unit { grid-column: 1; min-width: 0; width: 100%; }
+.fd-styles__unit { display: flex; align-items: center; gap: 4px; }
+.fd-styles__unit input { width: 5em; }
+.fd-styles__f input[type="number"] { width: 5em; }
+.fd-styles__f.is-changed select, .fd-styles__f.is-changed input { border-color: var(--fr-accent); }
+.fd-styles__undo { grid-column: 2; grid-row: 2; padding: 0 4px; }
+.fd-styles__keep { grid-column: 1 / -1; font-size: 12px; color: var(--fr-muted); }
+.fd-styles__checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: max(12px, .85em); }
+.fd-styles__checks li { padding: 4px 8px; border-radius: 6px; border-left: 3px solid var(--fr-warn); background: var(--fr-surface); color: var(--fr-text); }
+.fd-styles__checks li[data-level="hard"] { border-left-color: var(--fr-bad); }
+.fd-styles__acts { display: flex; flex-wrap: wrap; gap: 12px; }
+/* the preview is the way in: each line opens Fine-tune on its style */
+.fd-pal__preview [data-fd-role] { cursor: pointer; border-radius: 4px; }
+.fd-pal__preview [data-fd-role]:hover { outline: 1px dashed var(--fr-border-strong); outline-offset: 3px; }

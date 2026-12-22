@@ -57,15 +57,27 @@ def test_public_folder_ships_only_fonts_the_look_uses():
         assert (W / "vendor" / "fontdant" / "fonts" / d / "LICENSE.txt").is_file()
 
 
-def test_admin_panel_script_list_matches_the_vendor_script():
+def test_admin_panel_loads_fournees_own_file_list():
+    # Fournee owns the list (delivery/panel-files.json); the copy carries it as panel-files.json and load-panel.js loads it
     js = (ROOT / "walkthrough-admin" / "admin.js").read_text(encoding="utf-8")
-    listed = re.search(r"var SCRIPTS = \[(.*?)\];", js, re.S).group(1)
-    page_order = re.findall(r"'([\w-]+\.js)'", listed)
-    mjs = (ROOT / "scripts" / "vendor_admin.mjs").read_text(encoding="utf-8")
-    vendor_order = re.findall(r'\["[\w/.-]+", "([\w-]+\.js)"\]', mjs.split("export const STYLES")[0])
-    assert page_order == vendor_order
-    for n in page_order:
-        assert (ROOT / "walkthrough-admin" / "vendor" / "panel" / n).is_file()
+    assert "FourneePanel.load(BASE)" in js and "load-panel.js" in js and "var SCRIPTS" not in js
+    panel = ROOT / "walkthrough-admin" / "vendor" / "panel"
+    files = json.loads((panel / "panel-files.json").read_text(encoding="utf-8"))
+    assert files["scripts"][-1] == "steps.js" and "point.js" in files["scripts"] and "picker.js" in files["scripts"]
+    for n in files["scripts"] + files["styles"] + files["extras"]:
+        assert (panel / n).is_file(), n
+    assert "apply.js" in files["extras"] and "addScript(BASE + 'apply.js')" in js
+    stamp = (panel / "FOURNEE_VERSION").read_text(encoding="utf-8").strip()
+    assert re.fullmatch(r"\d+\.\d+\.\d+ [0-9a-f]{7}", stamp), stamp
+    assert files["fournee"] == stamp
+    assert vendor_stamp(ROOT / "walkthrough-admin" / "vendor") == tuple(stamp.split(" "))
+
+
+def vendor_stamp(folder):
+    txt = (folder / "FOURNEE-VERSION.txt").read_text(encoding="utf-8")
+    m = re.match(r"fournee (\d+\.\d+\.\d+) commit ([0-9a-f]{7}) \(full: [0-9a-f]{40}\)", txt)
+    assert m, folder
+    return m.group(1), m.group(2)
 
 
 def test_notice_and_legal_cover_the_fonts():
@@ -74,10 +86,9 @@ def test_notice_and_legal_cover_the_fonts():
     assert "Fournee" in (ROOT / "LEGAL.md").read_text(encoding="utf-8") and "NOTICE" in (ROOT / "LEGAL.md").read_text(encoding="utf-8")
 
 
-def test_fournee_commit_recorded_for_page_and_walkthrough_and_admin():
-    for p in (ROOT / "page" / "vendor", W / "vendor", ROOT / "walkthrough-admin" / "vendor"):
-        txt = (p / "FOURNEE-VERSION.txt").read_text(encoding="utf-8")
-        assert re.match(r"fournee commit [0-9a-f]{7} \(full: [0-9a-f]{40}\)", txt), p
+def test_fournee_version_recorded_for_page_and_walkthrough_and_admin():
+    stamps = {vendor_stamp(p) for p in (ROOT / "page" / "vendor", W / "vendor", ROOT / "walkthrough-admin" / "vendor")}
+    assert len(stamps) == 1, stamps   # all three copies from the same Fournee
 
 
 def test_look_css_and_admin_css_use_fournee_only_and_nothing_under_12px():

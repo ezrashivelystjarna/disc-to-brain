@@ -22,7 +22,22 @@
      handoff?: true   Expo gets "Take it with you": a plain summary of the look, Download recipe.json,
                       Copy instructions for Claude, and Load a recipe. For a look made where it can't be published to a
                       project (the catalog's playground), or to carry a look from one place to another.
-   }) → { ready, show(step), frosting, fontdant, recipe(), refresh(), summary(), load(recipe) } */
+     compare?: false   turns off hold to compare (on by default)
+     point?: false     turns off point at it, change it (v1.8.0; on by default when kitchen/src/point.js is loaded)
+     updates?: false   leaves out the upgrade notice in the bar (v1.8.0; only there when FourneeUpdate is loaded)
+   }) → { ready, show(step), frosting, fontdant, recipe(), refresh(), summary(), load(recipe), peek(on), peeking(), point(), destroy() }
+
+   Hold to compare (v1.7.0): hold the left mouse button on the page (anywhere outside the panel, or outside anything
+   marked data-fournee-panel, such as an app's drawer) for a quarter second, or hold the key under Esc, or hold the
+   bar's "Hold to compare" button: the page shows how this step started, and letting go brings it back. The steps build
+   on each other: Frosting and Expo compare against the published look; Fontdant and Spec against the page as you
+   entered them (your earlier steps included), kept until an earlier step changes. A hold never saves anything.
+   Publish (v1.7.0) sits in the bar on every step, with a dot while something isn't published; it opens a short
+   summary with any problems (they warn, they don't block) and can send you to Expo to review.
+   Point at it, change it (v1.8.0, KitchenPoint in kitchen/src/point.js, loaded before this file): while the panel is
+   open, hovering the page labels the colour role(s) under the pointer and highlights their rows; right-click opens
+   that role's colour popover (Shift+right-click: the browser's menu). The hint gets a "Label colours on hover"
+   checkbox (localStorage fournee.pointlabel). */
 (function (root) {
   'use strict';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -60,10 +75,13 @@
     }
     function run(std) { return P.run(recipe(std), Object.assign({ standard: std !== undefined ? std : standard() }, opts.passOpts || {})); }
 
-    var busy = false;
+    var busy = false, cmpr = null, point = null, usePoint = !!(root.KitchenPoint && opts.point !== false);
+    function pending() { return !!((frost && frost.pending && frost.pending()) || (type && type.pending && type.pending()) || (spr && spr.pending())); }
     function changed() {
       if (busy) return; busy = true;
       try {
+        if (cmpr) cmpr.changed();
+        paintDot();
         if (opts.onChange) opts.onChange({ colours: frost ? frost.draft() : null, type: type ? type.draft() : null, sprinkles: spr ? spr.draft() : true });
         if (expo) expo.refresh(); else badgeExpo(run());
         if (spec) spec.refresh();
@@ -106,7 +124,15 @@
           return (expo = mountExpo(body));
         } };
       }),
-      onTab: function (id) { if (id !== 'spec' && spec) spec.leave(); if (id === 'spec' && spec) spec.refresh(); if (id === 'expo' && expo) expo.refresh(); },
+      onTab: function (id) { if (cmpr) cmpr.enter(id); if (id !== 'spec' && spec) spec.leave(); if (id === 'spec' && spec) spec.refresh(); if (id === 'expo' && expo) expo.refresh(); if (cmpr) cmpr.entered(id); },
+      tools: function (el) {
+        el.innerHTML = '<span class="mise-steps__tools">' +
+          (opts.compare === false ? '' : '<button type="button" class="fr-btn fr-btn--ghost fr-btn--sm mise-peekbtn" data-peekbtn aria-pressed="false" title="Hold to see how this step started">Hold to compare</button>') +
+          '<button type="button" class="fr-btn fr-btn--sm" data-toppub aria-haspopup="dialog">Publish<span class="mise-pubdot" data-pubdot hidden></span></button></span>' +
+          '<span class="mise-peekstatus" data-peekstatus role="status"></span>';
+        var toolsEl = el.querySelector('.mise-steps__tools');
+        if (root.FourneeUpdate && opts.updates !== false) { try { root.FourneeUpdate.mount(toolsEl); } catch (err) { /* the notice is optional */ } }
+      },
     });
     container.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-step-go]'); if (!b) return;
@@ -114,6 +140,53 @@
     });
     // every step mounts now (the shell mounts lazily), so Spec and Expo can judge colour and type from the start
     shell.show('fontdant'); shell.show('spec'); shell.show('expo'); shell.show('frosting');
+
+    /* ── Publish from any step: the bar's button, a dot while something isn't published, a short summary ── */
+    var barEl = container.querySelector('.mise-shell__bar'), html = document.documentElement;
+    var sheet = document.createElement('div');
+    sheet.className = 'mise-pubsheet'; sheet.setAttribute('data-pubsheet', ''); sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Publish'); sheet.hidden = true;
+    barEl.appendChild(sheet);
+    var topPub = container.querySelector('[data-toppub]');
+    function paintDot() { var d = container.querySelector('[data-pubdot]'); if (d && topPub) { var p = pending(); d.hidden = !p; topPub.title = p ? 'You have changes that aren\'t published yet' : 'Everything is published'; } }
+    function doPublish() {
+      return frost.publish().then(function () { return type && type.publish(); }).then(function () { return spr && spr.publish(); })
+        .then(function () { paintDot(); if (expo) expo.refresh(); if (opts.onPublished) opts.onPublished(); });
+    }
+    function openSheet() {
+      var res = run(), h = res.summary.hard, w = res.summary.warn;
+      sheet.innerHTML = '<h4>Publish</h4><p class="mise-pubsheet__say">' + esc(SAY.send) + '</p>' +
+        '<pre class="mise-pubsheet__sum" data-pubsummary>' + esc(summary().split('\n').slice(1).join('\n')) + '</pre>' +
+        '<p class="mise-pubsheet__probs" data-pubproblems data-level="' + (h ? 'bad' : w ? 'warn' : 'ok') + '">' +
+          (h ? h + ' failing' + (w ? ' · ' + w + ' warning' + (w > 1 ? 's' : '') : '') + '. You can still publish, or review them in Expo first.' : w ? 'Passes, with ' + w + ' warning' + (w > 1 ? 's' : '') + '.' : 'Passes.') + '</p>' +
+        '<div class="mise-pubsheet__acts"><button type="button" class="fr-btn" data-pubgo>' + (h ? 'Publish anyway' : 'Publish') + '</button>' +
+        '<button type="button" class="fr-btn fr-btn--ghost" data-pubreview>Review in Expo</button>' +
+        '<button type="button" class="fr-link" data-pubcancel>Cancel</button></div><p class="mise-pubsheet__flash" data-pubflash role="status"></p>';
+      sheet.hidden = false; topPub.setAttribute('aria-expanded', 'true');
+      var go = sheet.querySelector('[data-pubgo]'); if (go) go.focus();
+    }
+    function closeSheet(refocus) { if (sheet.hidden) return; sheet.hidden = true; topPub.setAttribute('aria-expanded', 'false'); if (refocus) topPub.focus(); }
+    topPub.addEventListener('click', function () { if (sheet.hidden) openSheet(); else closeSheet(); });
+    sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeSheet(true); } });
+    sheet.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('button'); if (!t) return;
+      if (t.hasAttribute('data-pubcancel')) closeSheet(true);
+      else if (t.hasAttribute('data-pubreview')) { closeSheet(); shell.show('expo'); }
+      else if (t.hasAttribute('data-pubgo')) {
+        var f = sheet.querySelector('[data-pubflash]'); t.disabled = true; f.textContent = 'Publishing…';
+        doPublish().then(function () { closeSheet(true); if (opts.flash) opts.flash(SAY.done); },
+          function (err) { f.textContent = 'Not published: ' + err.message; f.classList.add('is-error'); t.disabled = false; if (opts.flash) opts.flash('Not published: ' + err.message, true); });
+      }
+    });
+
+    /* ── Hold to compare: how this step started (KitchenSteps.compare, below) ── */
+    cmpr = opts.compare === false ? null : compare(container, {
+      frost: function () { return frost; }, type: function () { return type; }, active: function () { return shell.active(); },
+      order: ['frosting', 'fontdant', 'spec', 'expo'], fromPublished: { frosting: 1, expo: 1 }, names: { fontdant: 'Fontdant', spec: 'Spec' },
+      key: function () { return JSON.stringify(recipe()); },
+      button: container.querySelector('[data-peekbtn]'), status: container.querySelector('[data-peekstatus]'), hintAfter: barEl,
+      point: usePoint ? function (on) { if (point) point.setEnabled(on); } : null,
+    });
+    function peek(on, src) { if (cmpr) cmpr.peek(on, src); }
 
     /* ── 3 · Spec ── */
     function mountSpec(el) {
@@ -316,70 +389,26 @@
         '<button type="button" class="fr-link" data-startover>Start over from the design</button></div>' +
         '<p class="mise-expo__pending" data-pending hidden>You have changes that aren\'t published yet.</p>' +
         '<p class="mise-expo__flash" data-flash role="status"></p><p class="mise-expo__hint">Closing without publishing puts the published look back.</p></div>' +
-        (opts.handoff ? '<details class="mise-expo__handoff" data-handoff><summary>Take it with you ' + tipi('For a project or client that isn\'t hooked up to Fournée yet: a summary to read or send, the recipe file a project builds from, ready-made instructions for Claude, and a way to load a saved recipe back in.') + '</summary>' +
-          '<label class="mise-expo__name">Name <input type="text" maxlength="40" data-hname value="' + esc(opts.handoffName || 'My look') + '"></label>' +
-          '<h4>Summary</h4><pre class="mise-expo__summary" data-hsummary></pre>' +
-          '<div class="mise-expo__acts"><button type="button" class="fr-btn fr-btn--ghost" data-hdownload>Download recipe.json</button>' +
-          '<button type="button" class="fr-btn fr-btn--ghost" data-hcopy>Copy instructions for Claude</button></div>' +
-          '<textarea class="mise-expo__prompt" readonly rows="6" data-hprompt aria-label="Instructions for Claude"></textarea>' +
-          '<h4>Load a recipe</h4><p class="mise-expo__hint">Bring a saved recipe.json back in to keep working on it. It\'s a draft until you publish.</p>' +
-          '<input type="file" accept=".json,application/json" data-hload aria-label="Load a recipe file"><p class="mise-expo__flash" data-hnote role="status"></p></details>' : '') +
+        (opts.handoff ? '<div data-handoffslot></div>' : '') +
         '</div>';
       var against = el.querySelector('[data-against]'), fl = el.querySelector('[data-flash]'), pend = el.querySelector('[data-pending]');
-      var hand = el.querySelector('[data-handoff]');
       var view = root.KitchenPassView.mount(el.querySelector('[data-pass]'), {
         recipe: function () { return recipe(); }, passOpts: Object.assign({ standard: undefined }, opts.passOpts || {}), samples: true,
         onPick: function (r) { go(r.where); }, onResult: badgeExpo,
       });
       function flash(msg, bad) { fl.textContent = msg; fl.classList.toggle('is-error', !!bad); clearTimeout(flash.t); flash.t = setTimeout(function () { fl.textContent = ''; }, bad ? 8000 : 4000); if (opts.flash) opts.flash(msg, bad); }
-      function pending() { return !!((frost && frost.pending && frost.pending()) || (type && type.pending && type.pending()) || (spr && spr.pending())); }
       function refresh() { var p = profile(standard()); against.textContent = 'Against: ' + (p ? p.label : HOUSE.label); pend.hidden = !pending(); view.refresh(); paintHand(); }
-      /* Take it with you */
-      function name() { var i = hand && hand.querySelector('[data-hname]'); return (i && i.value.trim()) || 'My look'; }
-      function paintHand() {
-        if (!hand) return;
-        hand.querySelector('[data-hsummary]').textContent = summary(name());
-        hand.querySelector('[data-hprompt]').value = prompt(name());
-      }
-      function fileName() { return name().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'look'; }
-      if (hand) {
-        hand.addEventListener('input', function (e) { if (e.target.hasAttribute('data-hname')) paintHand(); });
-        hand.addEventListener('click', function (e) {
-          var t = e.target.closest && e.target.closest('button'); if (!t) return;
-          if (t.hasAttribute('data-hdownload')) {
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([JSON.stringify(named(name()), null, 2) + '\n'], { type: 'application/json' }));
-            a.download = fileName() + '.recipe.json'; document.body.appendChild(a); a.click(); a.remove();
-            setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-            note('Downloaded ' + fileName() + '.recipe.json.');
-          } else if (t.hasAttribute('data-hcopy')) {
-            var ta = hand.querySelector('[data-hprompt]'), text = ta.value;
-            var done = function () { note('Copied. Paste it into any Claude session.'); };
-            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { ta.select(); document.execCommand('copy'); done(); });
-            else { ta.select(); document.execCommand('copy'); done(); }
-          }
-        });
-        hand.addEventListener('change', function (e) {
-          if (!e.target.hasAttribute('data-hload') || !e.target.files.length) return;
-          var file = e.target.files[0];
-          file.text().then(function (txt) {
-            var r = load(JSON.parse(txt));
-            hand.querySelector('[data-hname]').value = r.name; paintHand();
-            note('Loaded "' + r.name + '". It\'s on the page as a draft; publish to keep it.');
-          }).catch(function (err) { note('Couldn\'t load that file: ' + (err && err.message ? err.message : 'not a recipe'), true); });
-          e.target.value = '';
-        });
-      }
-      function note(msg, bad) { var n = hand.querySelector('[data-hnote]'); n.textContent = msg; n.classList.toggle('is-error', !!bad); clearTimeout(note.t); note.t = setTimeout(function () { n.textContent = ''; }, bad ? 8000 : 5000); }
+      /* Take it with you (the same block the playground mounts: KitchenSteps.handoff) */
+      var hand = opts.handoff ? handoff(el.querySelector('[data-handoffslot]'), { name: opts.handoffName, recipe: named, summary: summary, load: load }) : null;
+      function paintHand() { if (hand) hand.refresh(); }
       el.addEventListener('click', function (e) {
         var t = e.target.closest && e.target.closest('button'); if (!t) return;
         if (t.hasAttribute('data-pub')) {
           t.disabled = true; flash('Publishing…');
-          frost.publish().then(function () { return type && type.publish(); }).then(function () { return spr && spr.publish(); })
-            .then(function () { flash(SAY.done); refresh(); if (opts.onPublished) opts.onPublished(); }, function (err) { flash('Not published: ' + err.message, true); })
+          doPublish().then(function () { flash(SAY.done); refresh(); }, function (err) { flash('Not published: ' + err.message, true); })
             .then(function () { t.disabled = false; });
         }
-        else if (t.hasAttribute('data-savedraft')) Promise.all([frost.save(), type ? type.save() : null]).then(function () { flash(SAY.draft); }, function (err) { flash('Not saved: ' + err.message, true); });
+        else if (t.hasAttribute('data-savedraft')) Promise.all([frost.save(), type ? type.save() : null]).then(function () { flash(SAY.draft); paintDot(); }, function (err) { flash('Not saved: ' + err.message, true); });
         else if (t.hasAttribute('data-startover')) { frost.reset(); (type ? type.reset() : Promise.resolve()).then(function () { changed(); flash('Back to the design\'s colours and type. Publish to keep it.'); }); }
       });
       refresh();
@@ -401,13 +430,6 @@
         'Check: ' + (res.summary.hard ? res.summary.hard + ' failing' : 'passes') + (res.summary.warn ? ' · ' + res.summary.warn + ' warning' + (res.summary.warn > 1 ? 's' : '') : '') + (res.summary.info ? ' · ' + res.summary.info + ' note' + (res.summary.info > 1 ? 's' : '') : ''),
       ].join('\n');
     }
-    function prompt(n) {
-      return 'Apply this Fournée look to <project>. Use the fournee skill (source of truth: your local clone of the Fournée repo).\n' +
-        '1. Make it the project\'s Fournée recipe: type/recipe.json (or the values in type/make-recipe.mjs), then run type/build-type.mjs against that Fournée clone. A project without Fournée yet gets the usual recipe + build-type.mjs setup first.\n' +
-        '2. Colours only from Frosting roles (--fr-*), type only from Fontdant steps and faces (--fd-*, .fd-*); fonts self-hosted.\n' +
-        '3. Check it with the pass against the recipe\'s spec and show me before/after screenshots before merging or deploying.\n\n' +
-        summary(n) + '\n\nRecipe:\n```json\n' + JSON.stringify(named(n), null, 2) + '\n```\n';
-    }
     function load(obj) {
       if (!obj || typeof obj !== 'object' || !obj.frosting) throw new Error('that file has no Fournée recipe in it');
       var r = R.clean(obj, { colors: opts.designColors ? opts.designColors() : (frost ? frost.draft() : {}) });
@@ -421,12 +443,211 @@
       return r;
     }
 
-    var ready = Promise.all([frost && frost.ready, type && type.ready, spr ? spr.load() : null]).then(function () { changed(); });
-    return { ready: ready, show: function (id) { shell.show(id); }, frosting: function () { return frost; }, fontdant: function () { return type; }, recipe: function () { return recipe(); }, refresh: changed, shell: shell,
+    var ready = Promise.all([frost && frost.ready, type && type.ready, spr ? spr.load() : null]).then(function () {
+      if (cmpr) cmpr.start(); changed(); if (cmpr) cmpr.entered(shell.active());
+      // point at it, change it: after the Frosting panel is ready, so its roles have their values
+      if (usePoint && frost && !point) point = root.KitchenPoint.mount({ container: container, frost: frost, target: frost.target });
+    });
+    function destroy() { if (point) { point.destroy(); point = null; } }
+    return { ready: ready, point: function () { return point; }, destroy: destroy, peek: function (on) { peek(on, 'api'); }, peeking: function () { return !!(cmpr && cmpr.peeking()); }, show: function (id) { shell.show(id); }, frosting: function () { return frost; }, fontdant: function () { return type; }, recipe: function () { return recipe(); }, refresh: changed, shell: shell,
       summary: function (n) { return summary(n); }, load: load };
   }
 
-  var api = { mount: mount, STEPS: STEPS };
+  /* ── Hold to compare ── the page as this step started, while you hold. Used by KitchenSteps.mount and by any panel
+     built from the parts (the playground).
+     compare(container, {
+       frost() → the Frosting panel, type() → the Fontdant panel (either may be missing), active() → the step shown,
+       order: step ids in the order you use them, fromPublished: { id: 1 } steps that compare against the published look
+       (the rest compare against the page as you entered them, kept until an earlier step changes), names: { id: 'Label' },
+       key() → a string that changes when the look changes, button?, status?, hintAfter? (the hint goes after this element),
+       point?(on) → the hint gets a "Label colours on hover" checkbox (v1.8.0, localStorage fournee.pointlabel); called when it changes
+     }) → { changed(), enter(id), entered(id), start(), peek(on, src), peeking() }
+     The page: anything outside the container and outside [data-fournee-panel] (mark an app's drawer with it). */
+  function compare(container, o) {
+    var html = document.documentElement, started = false, lastKey = null, rev = {}, base = {};
+    o.order.forEach(function (id) { rev[id] = 0; });
+    var LS = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+    var hint = null, peekBtn = o.button || null, statusEl = o.status || null, peekCur = null, peekSrc = null, badge = null;
+    var keyOn = LS('fournee.peekkey') !== 'off';
+    if (o.hintAfter) {
+      hint = document.createElement('p');
+      hint.className = 'mise-peekhint'; hint.setAttribute('data-peekhint', ''); hint.setAttribute('role', 'note');
+      hint.innerHTML = '<span><b>Hold</b> the left mouse button on the page, or hold the key under Esc, to see how it looked before this step.</span>' +
+        '<label class="mise-peekhint__key"><input type="checkbox" data-peekkey' + (keyOn ? ' checked' : '') + '> Key under Esc</label>' +
+        (o.point ? '<label class="mise-peekhint__key" title="Hover the page to see which colour it is; right-click it to change that colour. Shift+right-click gives the normal menu.">' +
+          '<input type="checkbox" data-pointlabel' + (LS('fournee.pointlabel') !== 'off' ? ' checked' : '') + '> Label colours on hover</label>' : '') +
+        '<button type="button" class="mise-peekhint__x" data-peekhintclose aria-label="Hide this tip">✕</button>';
+      hint.hidden = LS('fournee.peekhint') === 'hidden';
+      o.hintAfter.parentNode.insertBefore(hint, o.hintAfter.nextSibling);
+      hint.addEventListener('click', function (e) { if (e.target.closest('[data-peekhintclose]')) { hint.hidden = true; LS('fournee.peekhint', 'hidden'); } });
+      hint.addEventListener('change', function (e) {
+        if (e.target.hasAttribute('data-peekkey')) { keyOn = e.target.checked; LS('fournee.peekkey', keyOn ? 'on' : 'off'); }
+        else if (e.target.hasAttribute('data-pointlabel')) { var pon = e.target.checked; LS('fournee.pointlabel', pon ? 'on' : 'off'); if (o.point) o.point(pon); }
+      });
+    }
+    var F = function () { return o.frost && o.frost(); }, T = function () { return o.type && o.type(); };
+    function live() { return document.getElementById('fontdant-live'); }
+    function snapNow() {
+      var f = F(), t = T(), l = live();
+      return { style: f ? f.target.getAttribute('style') : null, css: l ? l.textContent : null, mode: t ? t.target.getAttribute(t.modeAttr) : null };
+    }
+    function put(sn) {
+      var f = F(), t = T(), l = live();
+      if (f) { if (sn.style == null) f.target.removeAttribute('style'); else f.target.setAttribute('style', sn.style); }
+      if (l && sn.css != null) l.textContent = sn.css;
+      if (t) { if (sn.mode == null) t.target.removeAttribute(t.modeAttr); else t.target.setAttribute(t.modeAttr, sn.mode); }
+    }
+    function publishedSnap() {   // the published look, painted for a moment and read back
+      var now = snapNow(), f = F(), t = T();
+      if (f && f.paintLook) f.paintLook(f.published()); if (t && t.paintLook) t.paintLook(t.published());
+      var sn = snapNow(); put(now); return sn;
+    }
+    function entered(id) {
+      if (!started || o.fromPublished[id] || o.order.indexOf(id) < 0) return;
+      var b = base[id], i = o.order.indexOf(id), stale = !b;
+      for (var j = 0; !stale && j < i; j++) if (b.rev[o.order[j]] !== rev[o.order[j]]) stale = true;
+      if (stale) base[id] = { snap: snapNow(), rev: Object.assign({}, rev) };
+    }
+    function baseline(id) {
+      if (o.fromPublished[id] || o.order.indexOf(id) < 0) return publishedSnap();
+      entered(id); return base[id].snap;
+    }
+    function say(id) { return !o.fromPublished[id] && o.names && o.names[id] ? 'Showing before: ' + o.names[id] + ' as it started' : 'Showing before: the published look'; }
+    function peek(on, src) {
+      on = !!on;
+      if (on === !!peekCur || !F() || !started) return;
+      if (on) {
+        var id = o.active(), b = baseline(id);
+        peekCur = snapNow(); peekSrc = src || 'api'; put(b);
+        html.setAttribute('data-fournee-peek', 'before');
+        if (statusEl) statusEl.textContent = say(id);
+        if (!badge) { badge = document.createElement('div'); badge.className = 'mise-peekbadge'; badge.setAttribute('aria-hidden', 'true'); badge.textContent = 'Before'; }
+        document.body.appendChild(badge);
+      } else {
+        put(peekCur); peekCur = null; peekSrc = null;
+        html.removeAttribute('data-fournee-peek');
+        if (statusEl) statusEl.textContent = '';
+        if (badge && badge.parentNode) badge.parentNode.removeChild(badge);
+      }
+      if (peekBtn) peekBtn.setAttribute('aria-pressed', String(on));
+    }
+    function panelShown() { return !!(container.offsetWidth || container.offsetHeight || container.getClientRects().length); }
+
+    var hold = null, eat = false;   // hold: { t, x, y, el, id } while the pointer is down; eat: swallow the click after a hold
+    var onPanel = function (el) { return container.contains(el) || !!(el.closest && el.closest('[data-fournee-panel]')); };
+    var cancelHold = function () { if (hold) { clearTimeout(hold.t); hold = null; } };
+    var endPeek = function () { cancelHold(); if (peekCur) peek(false); };
+    document.addEventListener('pointerdown', function (e) {
+      eat = false;
+      if (e.button !== 0 || !e.isPrimary || e.ctrlKey || e.metaKey || e.pointerType === 'touch') return;
+      if (!(e.target instanceof Element) || onPanel(e.target) || !panelShown()) return;
+      cancelHold();
+      var h = hold = { x: e.clientX, y: e.clientY, el: e.target, id: e.pointerId };
+      h.t = setTimeout(function () {
+        if (hold !== h) return;
+        try { h.el.setPointerCapture(h.id); } catch (err) { /* the element may have gone */ }
+        var sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges();
+        eat = true; peek(true, 'pointer');
+      }, 250);
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (hold && !peekCur && (Math.abs(e.clientX - hold.x) > 10 || Math.abs(e.clientY - hold.y) > 10)) cancelHold();
+    }, true);
+    var up = function () { var was = peekSrc === 'pointer'; cancelHold(); if (was) peek(false); };
+    document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointercancel', up, true);
+    document.addEventListener('lostpointercapture', function () { if (peekSrc === 'pointer') peek(false); }, true);
+    document.addEventListener('click', function (e) { if (eat) { eat = false; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    ['selectstart', 'dragstart', 'contextmenu'].forEach(function (t) {
+      document.addEventListener(t, function (e) { if (peekSrc === 'pointer' || (t === 'dragstart' && hold)) e.preventDefault(); }, true);
+    });
+    window.addEventListener('blur', endPeek);
+    window.addEventListener('pagehide', endPeek);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) endPeek(); });
+    // the key under Esc, matched by position: § on a Swedish keyboard, ` on a US one (IntlBackslash: a Mac ISO keyboard)
+    var typing = function (el) { return el && el.closest && !!el.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]'); };
+    var isKey = function (e) { return e.code === 'Backquote' || e.code === 'IntlBackslash'; };
+    document.addEventListener('keydown', function (e) {
+      if (!keyOn || !isKey(e) || e.ctrlKey || e.altKey || e.metaKey || e.isComposing || e.keyCode === 229 || typing(e.target) || !panelShown()) return;
+      e.preventDefault(); if (!e.repeat && !peekCur) peek(true, 'key');
+    });
+    document.addEventListener('keyup', function (e) { if (isKey(e) && peekSrc === 'key') peek(false); });
+    // the bar's button: hold it (pointer, or Space / Enter held on it)
+    if (peekBtn) {
+      peekBtn.addEventListener('pointerdown', function (e) { if (e.button !== 0) return; e.preventDefault(); try { peekBtn.setPointerCapture(e.pointerId); } catch (err) { /* fine */ } peek(true, 'button'); });
+      var btnUp = function () { if (peekSrc === 'button') peek(false); };
+      peekBtn.addEventListener('pointerup', btnUp); peekBtn.addEventListener('pointercancel', btnUp); peekBtn.addEventListener('lostpointercapture', btnUp);
+      peekBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      peekBtn.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); peek(true, 'button'); } });
+      peekBtn.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); btnUp(); } });
+      peekBtn.addEventListener('click', function (e) { e.preventDefault(); });
+    }
+    return {
+      start: function () { started = true; lastKey = o.key ? o.key() : null; },
+      changed: function () { if (!started || !o.key) return; var k = o.key(); if (lastKey !== null && k !== lastKey) { var id = o.active(); if (id in rev) rev[id]++; } lastKey = k; },
+      enter: function () { if (peekCur) peek(false); },
+      entered: entered,
+      peek: peek,
+      peeking: function () { return !!peekCur; },
+    };
+  }
+
+  /* ── Take it with you ── a look carried out of the panel: a plain summary, Download recipe.json, instructions for
+     Claude, and Load a recipe. Expo mounts it (opts.handoff); so does the playground, whose drawer has no Expo.
+     handoff(el, { name?, recipe(name) → a clean recipe with that name, summary(name) → text, load(recipe) → the loaded recipe })
+     → { refresh() }   call refresh() when the look changes */
+  function handoff(el, o) {
+    el.innerHTML = '<details class="mise-expo__handoff" data-handoff><summary>Take it with you ' + tipi('For a project or client that isn\'t hooked up to Fournée yet: a summary to read or send, the recipe file a project builds from, ready-made instructions for Claude, and a way to load a saved recipe back in.') + '</summary>' +
+      '<label class="mise-expo__name">Name <input type="text" maxlength="40" data-hname value="' + esc(o.name || 'My look') + '"></label>' +
+      '<h4>Summary</h4><pre class="mise-expo__summary" data-hsummary></pre>' +
+      '<div class="mise-expo__acts"><button type="button" class="fr-btn fr-btn--ghost" data-hdownload>Download recipe.json</button>' +
+      '<button type="button" class="fr-btn fr-btn--ghost" data-hcopy>Copy instructions for Claude</button></div>' +
+      '<textarea class="mise-expo__prompt" readonly rows="6" data-hprompt aria-label="Instructions for Claude"></textarea>' +
+      '<h4>Load a recipe</h4><p class="mise-expo__hint">Bring a saved recipe.json back in to keep working on it. It\'s a draft until you publish.</p>' +
+      '<input type="file" accept=".json,application/json" data-hload aria-label="Load a recipe file"><p class="mise-expo__flash" data-hnote role="status"></p></details>';
+    var hand = el.querySelector('[data-handoff]');
+    function name() { var i = hand.querySelector('[data-hname]'); return (i && i.value.trim()) || 'My look'; }
+    function fileName() { return name().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'look'; }
+    function prompt(n) {
+      return 'Apply this Fournée look to <project>. Use the fournee skill (source of truth: your local clone of the Fournée repo).\n' +
+        '1. Make it the project\'s Fournée recipe: type/recipe.json (or the values in type/make-recipe.mjs), then run type/build-type.mjs against that Fournée clone. A project without Fournée yet gets the usual recipe + build-type.mjs setup first.\n' +
+        '2. Colours only from Frosting roles (--fr-*), type only from Fontdant steps and faces (--fd-*, .fd-*); fonts self-hosted.\n' +
+        '3. Check it with the pass against the recipe\'s spec and show me before/after screenshots before merging or deploying.\n\n' +
+        o.summary(n) + '\n\nRecipe:\n```json\n' + JSON.stringify(o.recipe(n), null, 2) + '\n```\n';
+    }
+    function refresh() { hand.querySelector('[data-hsummary]').textContent = o.summary(name()); hand.querySelector('[data-hprompt]').value = prompt(name()); }
+    function note(msg, bad) { var n = hand.querySelector('[data-hnote]'); n.textContent = msg; n.classList.toggle('is-error', !!bad); clearTimeout(note.t); note.t = setTimeout(function () { n.textContent = ''; }, bad ? 8000 : 5000); }
+    hand.addEventListener('toggle', refresh);
+    hand.addEventListener('input', function (e) { if (e.target.hasAttribute('data-hname')) refresh(); });
+    hand.addEventListener('click', function (e) {
+      var t = e.target.closest && e.target.closest('button'); if (!t) return;
+      if (t.hasAttribute('data-hdownload')) {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(o.recipe(name()), null, 2) + '\n'], { type: 'application/json' }));
+        a.download = fileName() + '.recipe.json'; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        note('Downloaded ' + fileName() + '.recipe.json.');
+      } else if (t.hasAttribute('data-hcopy')) {
+        refresh(); var ta = hand.querySelector('[data-hprompt]'), text = ta.value;
+        var done = function () { note('Copied. Paste it into any Claude session.'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { ta.select(); document.execCommand('copy'); done(); });
+        else { ta.select(); document.execCommand('copy'); done(); }
+      }
+    });
+    hand.addEventListener('change', function (e) {
+      if (!e.target.hasAttribute('data-hload') || !e.target.files.length) return;
+      var file = e.target.files[0];
+      file.text().then(function (txt) {
+        var r = o.load(JSON.parse(txt));
+        hand.querySelector('[data-hname]').value = r.name; refresh();
+        note('Loaded "' + r.name + '". It\'s on the page as a draft; publish to keep it.');
+      }).catch(function (err) { note('Couldn\'t load that file: ' + (err && err.message ? err.message : 'not a recipe'), true); });
+      e.target.value = '';
+    });
+    return { refresh: refresh };
+  }
+
+  var api = { mount: mount, STEPS: STEPS, handoff: handoff, compare: compare };
   root.KitchenSteps = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -5,7 +5,11 @@
    missing weights are fitted and badged, never saved silently. Frosted: --fr-* roles only (panel.css), and it
    reuses frosting's .fr-btn / .fr-pal__card styles when frosting's panel.css is on the page.
 
-   mount(el, opts) → { ready, draft(), apply(look), refresh() }
+   Fine-tune (folded, closed by default) holds the whole scale (size steps, weights) and One style: a base style's face,
+   weight, size, line spacing, letter spacing and case (As typed / UPPERCASE / lowercase / Each Word), written to
+   look.roles. Clicking a line in the live preview opens it on that style; the summary counts the styles changed.
+
+   mount(el, opts) → { ready, draft(), apply(look), refresh(), editStyle(name) }
      opts.store        a type store: FontdantPanel.createStore(adapter[, base]) (published / draft / favorites);
                        base = the project's own look (its recipe's fontdant half), what an empty store starts from
      opts.fontShelf    { load() → {id: entry}, save(map) } for added fonts; FontdantPanel.createShelf(adapter)
@@ -52,18 +56,25 @@
     opts = opts || {};
     var T = root.FontdantTokens, L = root.FontdantLibrary, F = root.FontdantFonts, C = root.FontdantCheck, G = root.FontdantGallery, E = root.FontdantEmit;
     var p = T.prefix, target = opts.target || document.documentElement, store = opts.store, shelfStore = opts.fontShelf;
-    var state = { theme: {}, draft: {}, favorites: [], shelf: {}, notes: [], current: null, tab: {}, seen: {}, slot: 'display' };
+    var state = { theme: {}, draft: {}, favorites: [], shelf: {}, notes: [], current: null, tab: {}, seen: {}, slot: 'display', style: 'heading' };
     var presets = G.presets();
 
     var tipi = function (t) { return '<button type="button" class="mise-tipi" aria-label="About this">i<span role="tooltip">' + esc(t) + '</span></button>'; };
     var pickerBox = '      <div class="fd-pick" data-pick data-slot="display" role="group" aria-label="Faces"></div>';
+    /* the live preview. Each line names the style it shows (data-fd-role): clicking one opens Fine-tune on that style */
     var preview =
       '    <div class="fd-pal__preview" data-preview>' +
-      '      <div class="' + p + '-eyebrow">Today’s specials</div><div class="' + p + '-heading-xl">Corner Bakery opens at seven</div>' +
-      '      <p class="' + p + '-body">Our sourdough rests for two days before it is baked. Ask at the counter which loaves are still warm.</p>' +
-      '      <p class="' + p + '-caption">Updated 8 Nov 2026 · prices include tax</p><div class="' + p + '-ui--button fd-pal__btnsample">Add to order</div> <code class="' + p + '-mono-inline">order #9f2c4b</code>' +
-      '      <div class="' + p + '-metric">$1,284.50</div>' +
+      '      <div class="' + p + '-eyebrow" data-fd-role="eyebrow">Today’s specials</div><div class="' + p + '-heading-xl" data-fd-role="heading">Corner Bakery opens at seven</div>' +
+      '      <p class="' + p + '-body" data-fd-role="body">Our sourdough rests for two days before it is baked. Ask at the counter which loaves are still warm.</p>' +
+      '      <p class="' + p + '-caption" data-fd-role="caption">Updated 8 Nov 2026 · prices include tax</p><div class="' + p + '-ui--button fd-pal__btnsample" data-fd-role="ui">Add to order</div> <code class="' + p + '-mono-inline" data-fd-role="mono">order #9f2c4b</code>' +
+      '      <div class="' + p + '-metric" data-fd-role="metric">$1,284.50</div>' +
       '    </div>';
+    /* Fine-tune, folded: the whole scale (size steps, weights) and one style at a time. Its summary says when styles are changed */
+    var fine =
+      '      <details class="fd-pal__fine" data-fine><summary>Fine-tune: size steps, weights and styles<span class="fd-pal__finesum" data-finesum></span></summary>' +
+      '<h4 class="fd-pal__fineh">Whole scale</h4><div class="fd-pal__dials" data-dials></div>' +
+      '<h4 class="fd-pal__fineh">One style ' + tipi('Change one style: its face, weight, size, line spacing, letter spacing and case. Clicking a line in the preview picks its style. A style\'s other sizes follow it, unless they set that field themselves.') + '</h4>' +
+      '<div class="fd-styles" data-styles></div></details>';
     if (opts.steps) el.innerHTML =
       '<div class="fd-pal fd-pal--steps">' +
       '  <div hidden><button type="button" data-prev></button><button type="button" data-next></button><strong data-name></strong><span data-faces></span>' +
@@ -75,7 +86,7 @@
       '    <div class="fd-pal__controls">' +
       '      <h3>Size</h3>' +
       '      <label class="fd-pal__row"><span class="fd-pal__label">Text size</span><input type="range" min="' + T.scalingRange[0] + '" max="' + T.scalingRange[1] + '" step="0.05" data-scaling><output data-scaling-out></output></label>' +
-      '      <details class="fd-pal__fine" data-fine><summary>Fine-tune: size steps and weights</summary><div class="fd-pal__dials" data-dials></div></details>' +
+      fine +
       '      <h3>Mode</h3>' +
       '      <div class="fd-pal__row"><span class="fd-pal__label" id="fd-mode-l">Mode</span><div class="fd-seg" role="radiogroup" aria-labelledby="fd-mode-l" data-modes></div></div>' +
       '      <div class="fd-pal__notes" data-notes aria-live="polite"></div>' +
@@ -100,24 +111,18 @@
       '    <div class="fd-pal__controls">' +
       '      <div class="fd-pal__row"><span class="fd-pal__label" id="fd-mode-l">Mode</span><div class="fd-seg" role="radiogroup" aria-labelledby="fd-mode-l" data-modes></div></div>' +
       '      <label class="fd-pal__row"><span class="fd-pal__label">Text size</span><input type="range" min="' + T.scalingRange[0] + '" max="' + T.scalingRange[1] + '" step="0.05" data-scaling><output data-scaling-out></output></label>' +
-      '      <details class="fd-pal__fine"><summary>Fine-tune: size steps and weights</summary><div class="fd-pal__dials" data-dials></div></details>' +
+      fine +
       '      <div class="fd-pal__notes" data-notes aria-live="polite"></div>' +
       '      <div class="fd-pal__actions"><button type="button" class="fr-btn fr-btn--ghost" data-save>Save draft</button><button type="button" class="fr-btn" data-publish>Publish</button>' +
       '        <button type="button" class="fr-btn fr-btn--ghost" data-fav>★ Save to my looks</button><button type="button" class="fr-btn fr-btn--ghost" data-add>＋ Add a font</button>' +
       '        <button type="button" class="fr-link" data-reset>Reset draft to defaults</button></div>' +
       '      <p class="fd-pal__flash" data-flash role="status"></p>' +
-      '    </div>' +
-      '    <div class="fd-pal__preview" data-preview>' +
-      '      <div class="' + p + '-eyebrow">Today’s specials</div><div class="' + p + '-heading-xl">Corner Bakery opens at seven</div>' +
-      '      <p class="' + p + '-body">Our sourdough rests for two days before it is baked. Ask at the counter which loaves are still warm.</p>' +
-      '      <p class="' + p + '-caption">Updated 8 Nov 2026 · prices include tax</p><div class="' + p + '-ui--button fd-pal__btnsample">Add to order</div> <code class="' + p + '-mono-inline">order #9f2c4b</code>' +
-      '      <div class="' + p + '-metric">$1,284.50</div>' +
-      '    </div>' +
+      '    </div>' + preview +
       '  </div>' +
       '  <section class="fd-add" data-addbox hidden aria-label="Add a font"></section>' +
       '</div>';
     var $ = function (s) { return el.querySelector(s); };
-    var ui = { name: $('[data-name]'), faces: $('[data-faces]'), cards: $('[data-cards]'), modes: $('[data-modes]'), scaling: $('[data-scaling]'), scalingOut: $('[data-scaling-out]'), dials: $('[data-dials]'), notes: $('[data-notes]'), flash: $('[data-flash]'), add: $('[data-addbox]') };
+    var ui = { name: $('[data-name]'), faces: $('[data-faces]'), cards: $('[data-cards]'), modes: $('[data-modes]'), scaling: $('[data-scaling]'), scalingOut: $('[data-scaling-out]'), dials: $('[data-dials]'), styles: $('[data-styles]'), finesum: $('[data-finesum]'), fine: $('[data-fine]'), preview: $('[data-preview]'), notes: $('[data-notes]'), flash: $('[data-flash]'), add: $('[data-addbox]') };
 
     function flash(msg, isError) { ui.flash.textContent = msg; ui.flash.classList.toggle('is-error', !!isError); clearTimeout(flash.t); flash.t = setTimeout(function () { ui.flash.textContent = ''; }, isError ? 7000 : 3500); if (opts.flash) opts.flash(msg, isError); }
     function clientFonts() {
@@ -248,6 +253,100 @@
         return '<label><span>' + esc(k) + '</span><select data-weight="' + esc(k) + '">' + [300, 400, 500, 600, 700, 800, 900].map(function (w) { return '<option' + (w === R.weights[k] ? ' selected' : '') + '>' + w + '</option>'; }).join('') + '</select></label>';
       }).join('') + '</div>';
     }
+    /* ── One style (inside Fine-tune) ── a base style's face, weight, size, line spacing, letter spacing and case, written
+       to look.roles[name] the way a hand-edited recipe would. A field set back to the default is no override. Its steps
+       and variants follow it unless they set the field themselves (resolve and cssVars), and the editor says which don't. */
+    var CASES = [['none', 'As typed'], ['upper', 'UPPERCASE'], ['lower', 'lowercase'], ['capitalize', 'Each Word']];
+    var FIELD_LABEL = { face: 'Face', weight: 'Weight', size: 'Size', leading: 'Line spacing', tracking: 'Letter spacing', case: 'Case' };
+    function coreRoles() { return T.roles.filter(function (r) { return !r.extension; }); }
+    function roleOf(name) { return coreRoles().filter(function (r) { return r.name === name; })[0] || null; }
+    function familyKeys(role) {   // the recipe keys that belong to a base style: itself, its steps, its variants
+      return [role.name].concat(Object.keys(role.steps || {}).concat(Object.keys(role.variants || {})).map(function (k) { return role.name + '-' + k; }));
+    }
+    function changedRoles(look) {
+      var r = (look && look.roles) || {};
+      return coreRoles().filter(function (role) { return familyKeys(role).some(function (k) { return r[k] && Object.keys(r[k]).length; }); });
+    }
+    function styleValues(s) {   // a resolved style as the editor's field values
+      return { face: s.face, weight: s.weightDial || s.weight, size: s.step || '', leading: Number(s.leading), tracking: isNaN(s.trackingEm) ? 0 : s.trackingEm, case: s.case || 'none' };
+    }
+    function capital(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
+    function paintStyles() {
+      if (!ui.styles) return;
+      var active = document.activeElement, keep = active && ui.styles.contains(active) ? (active.getAttribute('data-rolefield') ? '[data-rolefield="' + active.getAttribute('data-rolefield') + '"]' : active.getAttribute('data-stylerole') ? '[data-stylerole="' + active.getAttribute('data-stylerole') + '"]' : null) : null;
+      var role = roleOf(state.style) || coreRoles()[0]; state.style = role.name;
+      var R = C.resolve(state.draft), plain = JSON.parse(JSON.stringify(state.draft)); delete plain.roles;
+      var R0 = C.resolve(plain), find = function (res) { return res.styles.filter(function (x) { return x.name === role.name; })[0]; };
+      var v = styleValues(find(R)), v0 = styleValues(find(R0)), own = ((state.draft.roles || {})[role.name]) || {};
+      var changed = changedRoles(state.draft), faces = F.facesOf(state.draft);
+      var n = changed.length;
+      ui.finesum.textContent = n ? ' · ' + n + (n === 1 ? ' style' : ' styles') + ' changed' : '';
+      // which of this style's sizes keep their own value for a field (so a change here does not reach them)
+      var keepOwn = function (f) {
+        var key = f === 'weight' ? 'weight' : f;
+        return Object.keys(role.steps || {}).filter(function (k) { return key in (role.steps[k] || {}) && k !== role.defaultStep; }).concat(Object.keys(role.variants || {}).filter(function (k) { return key in (role.variants[k] || {}); }));
+      };
+      var opt = function (list, cur) { return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(cur) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join(''); };
+      var wk = Object.keys(T.weights).filter(function (k) { return k !== 'about'; });
+      var weights = wk.map(function (k) { return [k, capital(k) + ' · ' + R.weights[k]]; });
+      if (typeof v.weight === 'number' && wk.indexOf(v.weight) < 0) weights.push([v.weight, String(v.weight)]);
+      var sizes = T.stepOrder.map(function (k) { return [k, k + ' · ' + round(R.stepPx[k], 0) + 'px']; });
+      if (!v.size) sizes.unshift(['', 'Its own size (' + find(R).sizeExpr + ')']);
+      var control = function (f, html) {
+        var on = f in own, others = keepOwn(f);
+        return '<label class="fd-styles__f' + (on ? ' is-changed' : '') + '"><span class="fd-pal__label">' + FIELD_LABEL[f] + (on ? ' <b class="fd-styles__dot" aria-label="changed">●</b>' : '') + '</span>' + html +
+          (on ? '<button type="button" class="fr-link fd-styles__undo" data-fieldreset="' + f + '" aria-label="Put ' + FIELD_LABEL[f].toLowerCase() + ' back to ' + esc(String(f === 'tracking' ? v0[f] + ' em' : v0[f])) + '">↺</button>' : '') +
+          (others.length ? '<small class="fd-styles__keep">' + esc(others.join(', ')) + (others.length === 1 ? ' keeps its own' : ' keep their own') + '</small>' : '') + '</label>';
+      };
+      ui.styles.innerHTML =
+        '<div class="fd-styles__roles" role="group" aria-label="Style">' + coreRoles().map(function (r) {
+          var on = changed.indexOf(r) >= 0;
+          return '<button type="button" class="fd-styles__role" data-stylerole="' + esc(r.name) + '" aria-pressed="' + (r.name === role.name) + '">' + esc(r.label || r.name) + (on ? ' <span class="fd-styles__dot" aria-label="changed">●</span>' : '') + '</button>';
+        }).join('') + '</div>' +
+        '<p class="fd-styles__use">' + esc(role.use || '') + '</p>' +
+        '<div class="fd-styles__fields">' +
+        control('face', '<select data-rolefield="face">' + opt(SLOTS.map(function (sl) { return [sl, SLOT_LABEL[sl] + ' · ' + withOwn(function () { return famName(faces[sl]); })]; }), v.face) + '</select>') +
+        control('weight', '<select data-rolefield="weight">' + opt(weights, v.weight) + '</select>') +
+        control('size', '<select data-rolefield="size">' + opt(sizes, v.size) + '</select>') +
+        control('leading', '<input type="number" min="0.8" max="2.5" step="0.05" value="' + round(v.leading, 2) + '" data-rolefield="leading">') +
+        control('tracking', '<span class="fd-styles__unit"><input type="number" min="-0.1" max="0.3" step="0.01" value="' + round(v.tracking, 3) + '" data-rolefield="tracking"> em</span>') +
+        control('case', '<select data-rolefield="case">' + opt(CASES, v.case) + '</select>') +
+        '</div>' + styleChecks() +
+        '<div class="fd-styles__acts"><button type="button" class="fr-link" data-stylereset' + (changed.indexOf(role) >= 0 ? '' : ' disabled') + '>Back to default for ' + esc(role.label || role.name) + '</button>' +
+        (n ? '<button type="button" class="fr-link" data-stylesreset>Reset all styles</button>' : '') + '</div>';
+      if (keep) { var again = ui.styles.querySelector(keep); if (again) again.focus(); }
+    }
+    /* the readability checks that fail for this look, in plain words, so a style change that breaks one says so here */
+    function styleChecks() {
+      var bad = C.check(state.draft).filter(function (c) { return !c.ok && !c.pending; });
+      return bad.length ? '<ul class="fd-styles__checks" aria-live="polite">' + bad.map(function (c) { return '<li data-level="' + esc(c.level) + '">' + esc(c.label) + (c.detail ? ': ' + esc(c.detail) : '') + '</li>'; }).join('') + '</ul>' : '';
+    }
+    function setStyleField(field, raw) {
+      var role = roleOf(state.style); if (!role) return;
+      var d = JSON.parse(JSON.stringify(state.draft)), plain = JSON.parse(JSON.stringify(state.draft)); delete plain.roles;
+      var v0 = styleValues(C.resolve(plain).styles.filter(function (x) { return x.name === role.name; })[0]);
+      var val = raw;
+      if (field === 'weight') val = /^\d+$/.test(raw) ? Number(raw) : raw;
+      if (field === 'leading') { val = Number(raw); if (!(val > 0)) return; }
+      if (field === 'tracking') { val = Number(raw); if (isNaN(val)) return; }
+      d.roles = d.roles || {}; var o = d.roles[role.name] = d.roles[role.name] || {};
+      var same = field === 'leading' || field === 'tracking' ? Math.abs(val - v0[field]) < 1e-9 : String(val) === String(v0[field]);
+      if (same || val === '') delete o[field]; else o[field] = field === 'tracking' ? (val === 0 ? '0' : round(val, 3) + 'em') : val;
+      if (!Object.keys(o).length) delete d.roles[role.name];
+      if (!Object.keys(d.roles).length) delete d.roles;
+      wear(d, state.current);
+    }
+    function resetStyles(all) {
+      var d = JSON.parse(JSON.stringify(state.draft)); if (!d.roles) return;
+      if (all) delete d.roles;
+      else { familyKeys(roleOf(state.style)).forEach(function (k) { delete d.roles[k]; }); if (!Object.keys(d.roles).length) delete d.roles; }
+      wear(d, state.current);
+    }
+    function openStyle(name) {
+      if (!roleOf(name)) return;
+      state.style = name; if (ui.fine) ui.fine.open = true; paintStyles();
+      var first = ui.styles.querySelector('[data-rolefield]'); if (first) { first.focus({ preventScroll: true }); ui.styles.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    }
     function paint() {
       var d = state.draft, f = F.facesOf(d), mode = d.mode || T.defaultMode;
       ui.name.textContent = state.current ? (state.current.kind === 'pick' ? presets[state.current.i].name : (state.favorites[state.current.i] || {}).name || 'Your look') : 'Your current type';
@@ -256,7 +355,7 @@
       paintPickers();
       ui.scaling.value = d.scaling == null ? 1 : d.scaling; ui.scalingOut.textContent = Number(ui.scaling.value).toFixed(2) + '×';
       ui.notes.innerHTML = state.notes.map(function (n) { return '<span class="fd-tag">' + esc(n) + '</span>'; }).join('');
-      paintCards(); paintDials();
+      paintCards(); paintDials(); paintStyles();
     }
     function wear(look, current) { state.draft = fitted(look); state.current = current || null; apply(state.draft); paint(); }
 
@@ -281,6 +380,10 @@
       else if (t.hasAttribute('data-face')) pickFace(t.closest('.fd-pick').getAttribute('data-slot'), t.getAttribute('data-face'));
       else if (t.hasAttribute('data-slotsel')) { state.slot = t.getAttribute('data-slotsel'); paintPickers(); }
       else if (t.hasAttribute('data-tab')) { if (t.getAttribute('aria-disabled') === 'true') return; var sl = t.closest('.fd-pick').getAttribute('data-slot'); state.tab[sl] = t.getAttribute('data-tab'); paintPickers(); }
+      else if (t.hasAttribute('data-stylerole')) { state.style = t.getAttribute('data-stylerole'); paintStyles(); }
+      else if (t.hasAttribute('data-fieldreset')) { var f0 = t.getAttribute('data-fieldreset'), d0 = JSON.parse(JSON.stringify(state.draft)); if (d0.roles && d0.roles[state.style]) { delete d0.roles[state.style][f0]; if (!Object.keys(d0.roles[state.style]).length) delete d0.roles[state.style]; if (!Object.keys(d0.roles).length) delete d0.roles; wear(d0, state.current); } var back = ui.styles.querySelector('[data-rolefield="' + f0 + '"]'); if (back) back.focus(); }
+      else if (t.hasAttribute('data-stylereset')) resetStyles(false);
+      else if (t.hasAttribute('data-stylesreset')) resetStyles(true);
       else if (t.hasAttribute('data-dice')) { var sl2 = t.closest('.fd-pick').getAttribute('data-slot'); rollTab(sl2, state.tab[sl2]); }
     });
     el.addEventListener('keydown', function (e) {   // the tablist's arrow keys (wrapping), Home and End; focus follows the tab
@@ -294,8 +397,14 @@
     el.addEventListener('change', function (e) {
       var t = e.target, d = JSON.parse(JSON.stringify(state.draft));
       if (t.hasAttribute('data-step')) { d.dials = d.dials || {}; d.dials.steps = d.dials.steps || {}; d.dials.steps[t.getAttribute('data-step')] = round(Number(t.value) / 16 / (d.scaling || 1), 4) + 'rem'; wear(d, state.current); }
+      else if (t.hasAttribute('data-rolefield')) setStyleField(t.getAttribute('data-rolefield'), t.value);
       else if (t.hasAttribute('data-weight')) { d.dials = d.dials || {}; d.dials.weights = d.dials.weights || {}; d.dials.weights[t.getAttribute('data-weight')] = Number(t.value); wear(d, state.current); }
     });
+    // the preview is the way in: a line names its style, and clicking it opens Fine-tune on that style
+    if (ui.preview) {
+      ui.preview.addEventListener('click', function (e) { var r = e.target.closest && e.target.closest('[data-fd-role]'); if (r) openStyle(r.getAttribute('data-fd-role')); });
+      [].forEach.call(ui.preview.querySelectorAll('[data-fd-role]'), function (n) { var r = roleOf(n.getAttribute('data-fd-role')); n.title = 'Edit this style' + (r ? ': ' + (r.label || r.name) : ''); });
+    }
     ui.scaling.addEventListener('input', function () { var d = JSON.parse(JSON.stringify(state.draft)); var v = Number(ui.scaling.value); if (v === 1) delete d.scaling; else d.scaling = v; wear(d, state.current); });
 
     /* ── Add a font ── 1 drop files or a kit id · 2 read metrics · 3 licence (optional, H3) · 4 add */
@@ -334,14 +443,17 @@
         return Promise.all([].map.call(files, function (file) {
           return file.arrayBuffer().then(function (buf) { var m = M.fromBuffer(buf); return { file: file, buf: buf, m: m }; });
         })).then(function (items) {
-          var fam = familyOf(items[0].m.names.family), base = items[0].m, upright = items.filter(function (x) { return !x.m.italic; })[0] || items[0];
-          var files2 = items.map(function (x) { return { file: x.file.name, weight: x.m.axes.wght ? x.m.axes.wght[0] + ' ' + x.m.axes.wght[2] : String(x.m.weightClass || 400), style: x.m.italic ? 'italic' : 'normal', bytes: x.file.size }; });
-          var entry = M.makeEntry({ id: 'own', family: fam, files: files2, metrics: upright.m, shelf: 'own' });
-          pending = { items: items, entry: entry };
+          // a variable file covers the static files of its style, so those are left out (#3)
+          var plan = M.planFiles(items.map(function (x) { return { name: x.file.name, metrics: x.m, bytes: x.file.size }; }));
+          var fam = familyOf(plan.metrics.names.family), base = plan.metrics;
+          var entry = M.makeEntry({ id: 'own', family: fam, files: plan.files, metrics: plan.metrics, shelf: 'own' });
+          pending = { items: plan.used.map(function (i) { return items[i]; }), entry: entry };
+          var fileWeight = {}; plan.files.forEach(function (f) { fileWeight[f.file] = f.weight.replace(' ', '–'); });
           var k = { display: F.fitFactor(entry, 'display'), text: F.fitFactor(entry, 'text') };
           read.innerHTML = '<strong>Read automatically</strong><dl class="fd-add__kv">' +
             '<dt>Family</dt><dd><input type="text" data-add-family value="' + esc(fam) + '"></dd>' +
-            '<dt>Files</dt><dd>' + items.map(function (x) { return esc(x.file.name) + ' (' + (x.m.axes.wght ? 'variable ' + x.m.axes.wght[0] + '–' + x.m.axes.wght[2] : x.m.weightClass) + (x.m.italic ? ' italic' : '') + ')'; }).join('<br>') + '</dd>' +
+            '<dt>Files</dt><dd>' + items.map(function (x, i) { return plan.dropped.indexOf(i) >= 0 ? '<span class="fd-muted">' + esc(x.file.name) + ' (not used: the variable file covers it)</span>'
+              : esc(x.file.name) + ' (' + (x.m.axes.wght ? 'variable ' : '') + fileWeight[x.file.name] + (x.m.italic ? ' italic' : '') + ')'; }).join('<br>') + '</dd>' +
             '<dt>Weights</dt><dd>' + esc(entry.weights.kind === 'variable' ? entry.weights.min + '–' + entry.weights.max : entry.weights.available.join(', ')) + '</dd>' +
             '<dt>Cap / x</dt><dd>' + round(base.ratios.cap, 3) + ' / ' + round(base.ratios.x, 3) + ' → fit ×' + round(k.display) + ' (display), ×' + round(k.text) + ' (text)</dd>' +
             '<dt>Offered for</dt><dd>' + esc(entry.slots.join(', ')) + (entry.slots.indexOf('text') < 0 && entry.category !== 'mono' ? ' (the text slot needs weights 400–700)' : '') + '</dd>' +
@@ -415,8 +527,13 @@
       var fine = el.querySelector('[data-fine]'), box = el.querySelector('.fd-pal__controls'); if (fine) fine.open = true;
       if (box) { box.classList.add('is-flash'); box.scrollIntoView({ block: 'start', behavior: 'smooth' }); clearTimeout(focus.t); focus.t = setTimeout(function () { box.classList.remove('is-flash'); }, 4000); }
     }
-    return { ready: ready, draft: function () { return state.draft; }, apply: apply, wear: wear, addFont: addFont, refresh: paint, shelf: function () { return state.shelf; },
-      save: save, publish: publish, reset: resetDraft, focus: focus, pending: function () { return stable(state.draft) !== stable(state.theme); } };
+    /* paintLook(look): the look's type on the page and nothing else (no state, no onChange), for hold to compare */
+    function paintLook(look) {
+      live.textContent = E.css(look || {}, { baseUrl: opts.baseUrl });
+      if (look && look.mode && look.mode !== T.defaultMode) target.setAttribute('data-' + p + '-mode', look.mode); else target.removeAttribute('data-' + p + '-mode');
+    }
+    return { ready: ready, paintLook: paintLook, published: function () { return state.theme; }, target: target, modeAttr: 'data-' + p + '-mode', draft: function () { return state.draft; }, apply: apply, wear: wear, addFont: addFont, refresh: paint, shelf: function () { return state.shelf; },
+      save: save, publish: publish, reset: resetDraft, focus: focus, editStyle: openStyle, pending: function () { return stable(state.draft) !== stable(state.theme); } };
     function stable(v) { return JSON.stringify(v, function (k, x) { return x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce(function (o, key) { o[key] = x[key]; return o; }, {}) : x; }); }
   }
 

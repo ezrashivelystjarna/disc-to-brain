@@ -1,54 +1,55 @@
-// Copies Fournee's four-step panel into walkthrough-admin/vendor/ (the private admin page; never deployed),
-// records the Fournee commit, and writes the repo NOTICE (font licences). Run: node scripts/vendor_admin.mjs
-// (FOURNEE_DIR overrides the Fournee path). Never edit the copies; change Fournee and run this again.
+// Copies Fournee into this repo and records the version: the four-step panel into walkthrough-admin/vendor/panel/
+// (the private admin page; never deployed) with the whole font library, and the public stylesheets and shipped fonts
+// into walkthrough/vendor/ and page/vendor/. Also writes the repo NOTICE (font licences).
+// Run: node scripts/vendor_admin.mjs   (FOURNEE_DIR overrides the Fournee path). Never edit the copies; change Fournee
+// and run this again. Fournee owns the panel's file list (delivery/panel-files.json): its delivery/scripts/vendor-panel.mjs
+// copies the files and writes panel/FOURNEE_VERSION ("1.8.0 eb9cfcc") and panel/panel-files.json, which the admin page
+// loads with panel/load-panel.js. This repo keeps no list of its own.
 // SPDX-License-Identifier: Apache-2.0
 import { execFileSync } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const fournee = resolve(process.env.FOURNEE_DIR ?? "C:/dev/GitHub/fournee");
 const out = join(root, "walkthrough-admin", "vendor");
-
-// Same order the page loads them (matches Front Desk's vendor-panel.mjs).
-export const SCRIPTS = [
-  ["frosting/dist/tokens.js", "tokens.js"], ["frosting/src/readability.js", "readability.js"],
-  ["frosting/src/gallery.js", "gallery.js"], ["frosting/src/fills.js", "fills.js"],
-  ["frosting/dist/store.js", "store.js"], ["frosting/src/panel.js", "panel.js"],
-  ["fontdant/dist/type-tokens.js", "type-tokens.js"], ["fontdant/dist/library.js", "library.js"],
-  ["fontdant/src/fontface.js", "fontface.js"], ["fontdant/src/typecheck.js", "typecheck.js"],
-  ["fontdant/src/licence.js", "licence.js"], ["fontdant/src/gallery.js", "fd-gallery.js"],
-  ["fontdant/src/emit.js", "emit.js"], ["kitchen/src/recipe.js", "recipe.js"],
-  ["fontdant/src/panel.js", "fd-panel.js"], ["kitchen/src/sprinkles.js", "sprinkles.js"],
-  ["kitchen/src/standards.js", "standards.js"], ["kitchen/src/pass.js", "pass.js"],
-  ["kitchen/src/passview.js", "passview.js"], ["kitchen/src/shell.js", "shell.js"],
-  ["kitchen/src/steps.js", "steps.js"],
-  ["delivery/src/apply.js", "apply.js"],        // MiseApply: the recipe as CSS, for walkthrough/look.css
-];
-export const STYLES = [
-  ["frosting/src/panel.css", "panel.css"], ["fontdant/src/panel.css", "fd-panel.css"],
-  ["kitchen/src/shell.css", "shell.css"], ["kitchen/src/passview.css", "passview.css"],
-  ["frosting/dist/frosting.css", "frosting.css"], ["fontdant/dist/fontdant.css", "fontdant.css"],
-];
-export const EXTRAS = [["fontdant/dist/metrics.js", "metrics.js"]];
+// the public pages' own Fournee files (stylesheets; fonts only for the families each page already ships)
+const PUBLIC = ["walkthrough/vendor", "page/vendor"];
+const PUBLIC_CSS = ["frosting/dist/frosting.css", "fontdant/dist/fontdant.css", "fontdant/dist/fontdant-fonts.css"];
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (!existsSync(join(fournee, "frosting/dist/frosting.css"))) { console.error(`Fournee not found at ${fournee}`); process.exit(1); }
+  if (!existsSync(join(fournee, "delivery/scripts/vendor-panel.mjs"))) { console.error(`Fournee 1.8 or later not found at ${fournee}`); process.exit(1); }
   const git = (...a) => execFileSync("git", ["-C", fournee, ...a], { encoding: "utf8", windowsHide: true }).trim();
-  rmSync(join(out, "panel"), { recursive: true, force: true });
+  const { vendor } = await import(pathToFileURL(join(fournee, "delivery/scripts/vendor-panel.mjs")).href);
+  const r = vendor(join(out, "panel"));
   rmSync(join(out, "fontdant"), { recursive: true, force: true });
-  mkdirSync(join(out, "panel"), { recursive: true });
-  for (const [from, to] of [...SCRIPTS, ...STYLES, ...EXTRAS]) copyFileSync(join(fournee, from), join(out, "panel", to));
   cpSync(join(fournee, "fontdant/fonts"), join(out, "fontdant/fonts"), { recursive: true });
   const full = git("rev-parse", "HEAD");
   const dirty = git("status", "--porcelain", "--", "frosting", "fontdant", "kitchen", "delivery");
-  writeFileSync(join(out, "FOURNEE-VERSION.txt"),
-    `fournee commit ${full.slice(0, 7)} (full: ${full})\n` +
-    `copied unmodified from ${fournee.replace(/\\/g, "/")}: the panel scripts (load order in scripts/vendor_admin.mjs), four panel stylesheets, ` +
-    `frosting.css, fontdant.css, fontdant/dist/metrics.js, delivery/src/apply.js, and the whole font library fontdant/fonts with each licence\n` +
-    (dirty ? `warning: Fournee had uncommitted changes under frosting/fontdant/kitchen/delivery:\n${dirty}\n` : ""));
+  const stamp = `fournee ${r.version} commit ${full.slice(0, 7)} (full: ${full})\n`;
+  const warn = dirty ? `warning: Fournee had uncommitted changes under frosting/fontdant/kitchen/delivery:\n${dirty}\n` : "";
+  writeFileSync(join(out, "FOURNEE-VERSION.txt"), stamp +
+    `copied unmodified from ${fournee.replace(/\\/g, "/")}: the four-step panel by Fournee's delivery/scripts/vendor-panel.mjs into panel/ ` +
+    `(its list in panel/panel-files.json, version in panel/FOURNEE_VERSION), and the whole font library fontdant/fonts with each licence\n` + warn);
+
+  for (const pub of PUBLIC) {
+    const dst = join(root, pub);
+    for (const f of PUBLIC_CSS) { mkdirSync(dirname(join(dst, f)), { recursive: true }); copyFileSync(join(fournee, f), join(dst, f)); }
+    const shipped = existsSync(join(dst, "fontdant/fonts")) ? readdirSync(join(dst, "fontdant/fonts")) : [];
+    for (const fam of shipped) {
+      for (const file of readdirSync(join(dst, "fontdant/fonts", fam))) {
+        const src = join(fournee, "fontdant/fonts", fam, file);
+        if (existsSync(src)) copyFileSync(src, join(dst, "fontdant/fonts", fam, file));
+      }
+    }
+    copyFileSync(join(fournee, "LICENSE"), join(dst, "FOURNEE-LICENSE.txt"));
+    copyFileSync(join(fournee, "NOTICE"), join(dst, "FOURNEE-NOTICE.txt"));
+    writeFileSync(join(dst, "FOURNEE-VERSION.txt"), stamp +
+      `copied unmodified from ${fournee.replace(/\\/g, "/")} by scripts/vendor_admin.mjs: ${PUBLIC_CSS.join(", ")}, ` +
+      `the font files already shipped here (fontdant/fonts/{${shipped.join(",")}}), LICENSE and NOTICE\n` + warn);
+  }
 
   // NOTICE: one line per font family, with its copyright line and licence kind.
   const fonts = join(out, "fontdant/fonts");
@@ -68,7 +69,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     "walkthrough-admin/vendor/fontdant/fonts/<id>/LICENSE.txt for the whole library, used only by the private admin page).\n" +
     "The fonts are used unmodified. Reserved Font Names are kept: no font is renamed or sold on its own.\n\n" +
     rows.join("\n") + "\n\n" +
-    "Colour and type system: Fournee (frosting, fontdant, kitchen), copied unmodified; see walkthrough/vendor/FOURNEE-LICENSE.txt.\n" +
+    "Colour and type system: Fournee " + r.version + " (frosting, fontdant, kitchen), Apache License 2.0, copied unmodified; see walkthrough/vendor/FOURNEE-LICENSE.txt and FOURNEE-NOTICE.txt.\n" +
     "Other notices: LEGAL.md, page/THIRD-PARTY.md.\n");
-  console.log(`admin vendor: ${SCRIPTS.length} scripts, ${STYLES.length} styles, ${rows.length} font licences, Fournee ${full.slice(0, 7)}`);
+  console.log(`vendor: panel (${r.files} files), ${PUBLIC.join(" and ")}, ${rows.length} font licences, Fournee ${r.version} ${r.commit}`);
 }

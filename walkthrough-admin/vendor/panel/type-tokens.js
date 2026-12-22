@@ -112,7 +112,7 @@
   "features": {
     "about": "Boolean flags any role, step or variant may set.",
     "tnum": "font-variant-numeric: tabular-nums",
-    "case": "text-transform: upper | lower | none",
+    "case": "text-transform: upper | lower | capitalize (Each Word: the first letter of every word) | none",
     "italic": "font-style: italic",
     "strong": "one weight dial up"
   },
