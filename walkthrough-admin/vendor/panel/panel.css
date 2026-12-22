@@ -90,7 +90,7 @@
 /* ── v1.8.0 · the colour popover (src/picker.js) and pointing at a role ──────────────────────────────────────
    Colours from Frosting roles only; type from Fontdant's --fd-* (the fallbacks keep pages without fontdant.css at 12px+). */
 .fr-sw.is-pointed { outline: 2px solid var(--fr-focus-ring, var(--fr-accent)); outline-offset: 1px; background: var(--fr-accent-faint, var(--fr-surface)); }
-.fr-pick { position: fixed; z-index: 2147482000; box-sizing: border-box; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px 12px;
+.fr-pick { position: fixed; z-index: 2147482000; box-sizing: border-box; max-height: calc(100vh - 16px); overflow-y: auto; width: max-content; max-width: min(340px, calc(100vw - 16px)); padding: 10px 12px 12px;
   border: 1px solid var(--fr-border-strong, var(--fr-border)); border-radius: 10px; background: var(--fr-bg); color: var(--fr-text);
   box-shadow: 0 8px 24px color-mix(in srgb, var(--fr-text) 22%, transparent);
   font-family: var(--fd-face-text, system-ui, sans-serif); font-size: var(--fd-ui-size, var(--fd-step-md, 14px)); line-height: 1.4; }

@@ -99,7 +99,10 @@
       '    <span class="fr-pick__lend" aria-hidden="true">Darker</span><span class="fr-pick__lval" data-pick-lval></span></div>' +
       '</div>' +
       '<div class="fr-pick__strip" data-pick-strip hidden></div>';
-    document.body.appendChild(pop);
+    // Inside a modal dialog the page behind is inert, so the popover lives in the dialog the swatch is in (or the open modal)
+    var host = (opts.anchor && opts.anchor.nodeType === 1 && opts.anchor.closest && opts.anchor.closest('dialog[open]')) || null;
+    if (!host) { try { host = document.querySelector('dialog:modal'); } catch (err) { host = null; } }
+    (host || document.body).appendChild(pop);
     var q = function (s) { return pop.querySelector(s); };
     var native = q('[data-pick-native]'), hexIn = q('[data-pick-hex]'), status = q('[data-pick-status]'), bar = q('[data-pick-bar]'),
       track = q('[data-pick-track]'), fails = q('[data-pick-fails]'), thumb = q('[data-pick-thumb]'), lval = q('[data-pick-lval]'),

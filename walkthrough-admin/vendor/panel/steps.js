@@ -25,6 +25,7 @@
      compare?: false   turns off hold to compare (on by default)
      point?: false     turns off point at it, change it (v1.8.0; on by default when kitchen/src/point.js is loaded)
      updates?: false   leaves out the upgrade notice in the bar (v1.8.0; only there when FourneeUpdate is loaded)
+     publishBar?: false   leaves out the bar's Publish button, for an app whose drawer has its own Publish (v1.8.1; Expo keeps its own)
    }) → { ready, show(step), frosting, fontdant, recipe(), refresh(), summary(), load(recipe), peek(on), peeking(), point(), destroy() }
 
    Hold to compare (v1.7.0): hold the left mouse button on the page (anywhere outside the panel, or outside anything
@@ -128,7 +129,7 @@
       tools: function (el) {
         el.innerHTML = '<span class="mise-steps__tools">' +
           (opts.compare === false ? '' : '<button type="button" class="fr-btn fr-btn--ghost fr-btn--sm mise-peekbtn" data-peekbtn aria-pressed="false" title="Hold to see how this step started">Hold to compare</button>') +
-          '<button type="button" class="fr-btn fr-btn--sm" data-toppub aria-haspopup="dialog">Publish<span class="mise-pubdot" data-pubdot hidden></span></button></span>' +
+          (opts.publishBar === false ? '' : '<button type="button" class="fr-btn fr-btn--sm" data-toppub aria-haspopup="dialog">Publish<span class="mise-pubdot" data-pubdot hidden></span></button>') + '</span>' +
           '<span class="mise-peekstatus" data-peekstatus role="status"></span>';
         var toolsEl = el.querySelector('.mise-steps__tools');
         if (root.FourneeUpdate && opts.updates !== false) { try { root.FourneeUpdate.mount(toolsEl); } catch (err) { /* the notice is optional */ } }
@@ -161,11 +162,11 @@
         '<div class="mise-pubsheet__acts"><button type="button" class="fr-btn" data-pubgo>' + (h ? 'Publish anyway' : 'Publish') + '</button>' +
         '<button type="button" class="fr-btn fr-btn--ghost" data-pubreview>Review in Expo</button>' +
         '<button type="button" class="fr-link" data-pubcancel>Cancel</button></div><p class="mise-pubsheet__flash" data-pubflash role="status"></p>';
-      sheet.hidden = false; topPub.setAttribute('aria-expanded', 'true');
+      sheet.hidden = false; if (topPub) topPub.setAttribute('aria-expanded', 'true');
       var go = sheet.querySelector('[data-pubgo]'); if (go) go.focus();
     }
-    function closeSheet(refocus) { if (sheet.hidden) return; sheet.hidden = true; topPub.setAttribute('aria-expanded', 'false'); if (refocus) topPub.focus(); }
-    topPub.addEventListener('click', function () { if (sheet.hidden) openSheet(); else closeSheet(); });
+    function closeSheet(refocus) { if (sheet.hidden) return; sheet.hidden = true; if (topPub) { topPub.setAttribute('aria-expanded', 'false'); if (refocus) topPub.focus(); } }
+    if (topPub) topPub.addEventListener('click', function () { if (sheet.hidden) openSheet(); else closeSheet(); });
     sheet.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeSheet(true); } });
     sheet.addEventListener('click', function (e) {
       var t = e.target.closest && e.target.closest('button'); if (!t) return;

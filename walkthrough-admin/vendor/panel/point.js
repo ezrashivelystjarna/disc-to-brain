@@ -211,7 +211,8 @@
       clear();
       if (names.length === 1) pick(names[0], at); else openMenu(names, at);
     }
-    function onKey(e) { if (e.key === 'Escape' && menu && !menu.contains(e.target)) closeMenu(true); }   // Escape inside the menu: its own handler
+    // Esc with the menu open closes only the menu: taken at window capture, like the colour popover, so a drawer's Esc never sees it
+    function onKey(e) { if (e.key === 'Escape' && menu) { e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation(); closeMenu(true); } }
     function onScroll(e) {   // the page scrolled under the pointer (the panel scrolling to a highlighted row doesn't count)
       var t = e && e.target; if (t && t.nodeType === 1 && onPanel(t)) return;
       if ((!t || t.nodeType !== 1) && root.scrollX === shownAt[0] && root.scrollY === shownAt[1]) return;   // put back by highlight()
@@ -222,7 +223,7 @@
     document.addEventListener('pointermove', onMove, true);
     document.addEventListener('mouseout', onOut, true);
     document.addEventListener('contextmenu', onMenu, true);
-    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('keydown', onKey, true);
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     root.addEventListener('blur', onBlur);
 
@@ -237,7 +238,7 @@
         document.removeEventListener('pointermove', onMove, true);
         document.removeEventListener('mouseout', onOut, true);
         document.removeEventListener('contextmenu', onMenu, true);
-        document.removeEventListener('keydown', onKey, true);
+        window.removeEventListener('keydown', onKey, true);
         document.removeEventListener('scroll', onScroll, { capture: true, passive: true });
         root.removeEventListener('blur', onBlur);
       },

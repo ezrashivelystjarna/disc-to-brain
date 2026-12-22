@@ -1,5 +1,5 @@
 {
-  "fournee": "1.8.0 eb9cfcc",
+  "fournee": "1.8.1 baa7d1f",
   "scripts": [
     "tokens.js",
     "readability.js",

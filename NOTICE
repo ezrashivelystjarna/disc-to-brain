@@ -1,6 +1,6 @@
 Disc to Brain: third-party notices
 
-Fonts (from the Fournee font library, commit eb9cfcc). Each family's full licence text is kept beside its files
+Fonts (from the Fournee font library, commit baa7d1f). Each family's full licence text is kept beside its files
 (walkthrough/vendor/fontdant/fonts/<id>/LICENSE.txt for the fonts the public page ships;
 walkthrough-admin/vendor/fontdant/fonts/<id>/LICENSE.txt for the whole library, used only by the private admin page).
 The fonts are used unmodified. Reserved Font Names are kept: no font is renamed or sold on its own.
@@ -69,5 +69,5 @@ The fonts are used unmodified. Reserved Font Names are kept: no font is renamed 
 - work-sans: SIL Open Font License 1.1. Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)
 - young-serif: SIL Open Font License 1.1. Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)
 
-Colour and type system: Fournee 1.8.0 (frosting, fontdant, kitchen), Apache License 2.0, copied unmodified; see walkthrough/vendor/FOURNEE-LICENSE.txt and FOURNEE-NOTICE.txt.
+Colour and type system: Fournee 1.8.1 (frosting, fontdant, kitchen), Apache License 2.0, copied unmodified; see walkthrough/vendor/FOURNEE-LICENSE.txt and FOURNEE-NOTICE.txt.
 Other notices: LEGAL.md, page/THIRD-PARTY.md.
