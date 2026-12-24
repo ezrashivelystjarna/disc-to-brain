@@ -177,7 +177,139 @@
     return out;
   }
 
-  var api = { derive: derive, presets: presets, lucky: lucky, spread: spread, extend: extend, roles: roles, defaults: defaults, PRESETS: PRESETS, BRANDS: BRANDS, SCHEMES: SCHEMES };
+  /* ── OKLCH, for moving hues the way the eye sees them (FrostingFills' maths when loaded, else this copy) ── */
+  var own = (function () {
+    function toLin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+    function fromLin(v) { v = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, v * 255)); }
+    function lms(o) {
+      var h = o[2] * Math.PI / 180, a = o[1] * Math.cos(h), b = o[1] * Math.sin(h);
+      var l = Math.pow(o[0] + 0.3963377774 * a + 0.2158037573 * b, 3), m = Math.pow(o[0] - 0.1055613458 * a - 0.0638541728 * b, 3), s = Math.pow(o[0] - 0.0894841775 * a - 1.2914855480 * b, 3);
+      return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s];
+    }
+    function oklch(h) {
+      var c = C.hexToRgb(h).map(toLin), r = c[0], g = c[1], b = c[2];
+      var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      var L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s, A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+      return [L, Math.hypot(A, B), (Math.atan2(B, A) * 180 / Math.PI + 360) % 360];
+    }
+    function inGamut(o) {
+      var c = o[1], ok = function (cc) { return lms([o[0], cc, o[2]]).every(function (v) { return v >= -1e-4 && v <= 1 + 1e-4; }); };
+      while (c > 0 && !ok(c)) c -= 0.002;
+      return C.rgbToHex(lms([o[0], Math.max(0, c), o[2]]).map(fromLin));
+    }
+    return { oklch: oklch, inGamut: inGamut };
+  })();
+  function lch() { var f = root.FrostingFills; return f && f.oklch && f.inGamut ? f : own; }
+  var wrap = function (h) { return ((h % 360) + 360) % 360; };
+  /* the colour nearest in OKLCH lightness (hue and chroma kept, chroma lowered only to stay in sRGB) that passes
+     every rule; black or white when none does */
+  function fitLch(o, rules) {
+    var passes = function (h) { return rules.every(function (r) { return contrast(h, r[0]) >= r[1]; }); };
+    var first = lch().inGamut([Math.max(0, Math.min(1, o[0])), o[1], wrap(o[2])]);
+    if (passes(first)) return first;
+    for (var d = 0.005; d <= 1; d += 0.005) {
+      for (var s = -1; s <= 1; s += 2) {
+        var l = o[0] + s * d;
+        if (l < 0 || l > 1) continue;
+        var c = lch().inGamut([l, o[1], wrap(o[2])]);
+        if (passes(c)) return c;
+      }
+    }
+    return ['#000000', '#FFFFFF'].filter(passes)[0] || '#000000';
+  }
+  function fillSpec(spec) {
+    var d = defaults('light'); spec = spec || {};
+    var ok = function (h) { return typeof h === 'string' && C.HEX.test(h) ? h.toUpperCase() : null; };
+    var a = ok(spec.a), b = ok(spec.b);
+    return { bg: ok(spec.bg) || d.bg, a: a || b || d.accent, b: b || a || d.button };
+  }
+  function passesAll(colors) { return C.check(colors).every(function (c) { return c.ok; }); }
+
+  /* ── variations: looks near a starting {bg, a, b}, and how far they stray ──
+     range 0..5 (docs/design/v1.9/spec.md): 0 the same hues, only OKLCH lightness and chroma move; 1 the accent turns
+     12–30° (analogous); 2 to either side of the opposite, 140–160° (split complementary); 3 across, 172–180°
+     (complementary); 4 a third of the way, 120° ±8 with the button the other third (triadic); 5 a quarter, 90° ±5 with
+     the button opposite it (tetradic: two pairs of opposites). The button keeps its own hue on 0–3 (on 1 it turns up
+     to 30° too). Every roll jitters lightness and chroma; the background keeps its light or dark direction.
+     variation(spec, range, seed) → colors that pass every contract, or null; variations() re-rolls those.
+     variations(spec, { range, seed, count = 6 }) → [{ name: 'Close 2', scheme, range, seed, colors }], where each
+     item's seed rebuilds it with variation(spec, range, seed). */
+  var RANGES = [
+    { label: 'Just these colours', scheme: 'Same hues' },
+    { label: 'Close', scheme: 'Analogous' },
+    { label: 'Wider', scheme: 'Split-complementary' },
+    { label: 'Opposite', scheme: 'Complementary' },
+    { label: 'Three-way', scheme: 'Triadic' },
+    { label: 'Far out', scheme: 'Four-colour' },
+  ];
+  function variation(spec, range, seed) {
+    spec = fillSpec(spec); range = Math.max(0, Math.min(5, Math.round(range || 0)));
+    var r = rng(seed), between = function (a, b) { return a + r() * (b - a); }, sign = r() < 0.5 ? -1 : 1;
+    var bg0 = spec.bg, A = lch().oklch(spec.a), B = lch().oklch(spec.b), G = lch().oklch(bg0);
+    var offA = [0, between(12, 30), between(140, 160), between(172, 180), between(112, 128), between(85, 95)][range] * sign;
+    var hA = A[2] + offA, hB = B[2];
+    if (range === 1) hB += between(-30, 30);
+    if (range === 4) hB = A[2] - sign * between(112, 128);
+    if (range === 5) hB = hA + 180;
+    // the background: a little lightness and chroma, the same side of light or dark (else the start's own)
+    var bg = lch().inGamut([Math.max(0, Math.min(1, G[0] + between(-0.03, 0.03))), G[1] * between(0.6, 1.25), G[2] + (range ? offA * 0.25 : 0)]);
+    if (isDark(bg) !== isDark(bg0) || C.bgHeadroom(bg) < 8) bg = bg0;
+    var jl = function (l) { return Math.max(0.22, Math.min(0.88, l + between(-0.12, 0.12))); };
+    // a grey start has no hue to keep; its chroma stays near zero
+    var a = fitLch([jl(A[0]), A[1] * between(0.75, 1.15), hA], [[bg, 3]]);
+    var b = fitLch([jl(B[0]), B[1] * between(0.75, 1.15), hB], [[bg, 3]]);
+    var colors = derive({ bg: bg, a: a, b: b });
+    return passesAll(colors) ? colors : null;
+  }
+  function variations(spec, opts) {
+    opts = opts || {};
+    var range = Math.max(0, Math.min(5, Math.round(opts.range || 0))), count = opts.count == null ? 6 : Math.max(0, opts.count | 0);
+    var seed = (opts.seed == null ? Math.floor(Math.random() * 4294967296) : opts.seed) >>> 0, out = [];
+    for (var i = 0; i < count; i++) {
+      for (var tries = 0; tries < 40; tries++) {
+        var s = (Math.imul(seed ^ 0x5BD1E995, 2654435761) + Math.imul(i + 1, 0x9E3779B9) + Math.imul(tries, 0x85EBCA6B)) >>> 0;
+        var colors = variation(spec, range, s);
+        if (colors) { out.push({ name: RANGES[range].label + ' ' + (i + 1), scheme: RANGES[range].scheme, range: range, seed: s, colors: colors }); break; }
+      }
+    }
+    return out;
+  }
+
+  /* ── Greys + one colour ──
+     monoPlus(lookOrColors, hex) → colors: every role a grey faintly tinted toward hex's hue (OKLCH chroma ≤ 0.012;
+     none when hex is itself a grey), lightness kept so the look stays light or dark; only the accent family
+     (accent, accent-text and its hover and tint text, the accent tints, which the focus ring follows), button and
+     button-hover keep hex, fitted to stay readable. Every contract passes. */
+  // the one colour, plus status (ok, warn, bad) and the series and tag colours, which carry meaning by their hue
+  function keepsColour(name) { return name === 'button' || name === 'button-hover' || name === 'accent' || /^accent-/.test(name) || /^(ok|warn|bad)(-|$)/.test(name) || /^(series|tag)-/.test(name); }
+  function monoPlus(look, one) {
+    var src = (look && look.colors) || look || {}, H = lch().oklch(one), tint = H[1] < 0.02 ? 0 : 0.006;
+    var tone = function (h) { return lch().inGamut([lch().oklch(h)[0], tint, H[2]]); };
+    var bg = tone(C.HEX.test(src.bg || '') ? src.bg : defaults('light').bg);
+    var theme = derive({ bg: bg, a: one, b: one });
+    var list = roles(), calc = {}, rulesFor = function (name) {
+      return C.contracts().filter(function (c) { return c.role === name && theme[c.against]; }).map(function (c) { return [theme[c.against], c.min]; });
+    };
+    list.forEach(function (r) { if (r.calc) calc[r.name] = true; });
+    var grey = list.filter(function (r) { return !calc[r.name] && !keepsColour(r.name) && r.name !== 'bg' && theme[r.name]; });
+    grey.forEach(function (r) { theme[r.name] = tone(theme[r.name]); });
+    for (var pass = 0; pass < 2; pass++) grey.forEach(function (r) {
+      var rules = rulesFor(r.name), o = lch().oklch(theme[r.name]);
+      if (rules.length) theme[r.name] = fitLch([o[0], tint, H[2]], rules);
+    });
+    // status, series and tags keep their hues, fitted to read on the new greys
+    list.filter(function (r) { return !calc[r.name] && /^(ok|warn|bad|series-|tag-)/.test(r.name) && C.HEX.test(theme[r.name] || ''); }).forEach(function (r) {
+      var rules = rulesFor(r.name); if (rules.length) { var f = fit(theme[r.name], rules); if (f) theme[r.name] = f; }
+    });
+    // button text sits on the one colour: the grey ink that reads best on it, then the button fitted to that ink
+    var bt = fitLch([isDark(theme.button) ? 0.97 : 0.18, tint, H[2]], [[theme.button, 4.5]]);
+    theme['button-text'] = bt; theme.button = fit(theme.button, [[bg, 3], [bt, 4.5]]);
+    calc = Object.keys(calc); calc.forEach(function (k) { delete theme[k]; });
+    theme = C.complete(theme, { roles: list, overrides: {} });
+    return theme;
+  }
+
+  var api = { derive: derive, presets: presets, lucky: lucky, spread: spread, variations: variations, variation: variation, monoPlus: monoPlus, RANGES: RANGES, extend: extend, roles: roles, defaults: defaults, PRESETS: PRESETS, BRANDS: BRANDS, SCHEMES: SCHEMES };
   root.FrostingGallery = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

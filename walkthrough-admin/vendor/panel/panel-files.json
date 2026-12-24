@@ -1,11 +1,12 @@
 {
-  "fournee": "1.8.1 baa7d1f",
+  "fournee": "1.9.0 13a7df7",
   "scripts": [
     "tokens.js",
     "readability.js",
     "gallery.js",
     "fills.js",
     "store.js",
+    "extract.js",
     "picker.js",
     "panel.js",
     "type-tokens.js",

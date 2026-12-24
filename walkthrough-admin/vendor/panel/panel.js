@@ -23,13 +23,18 @@
   var C = root.FrostingColor, G = root.FrostingGallery, T = root.FrostingTokens;
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var same = function (a, b) { return JSON.stringify(a || null) === JSON.stringify(b || null); };
-  // the colour popover (v1.8.0) lives in picker.js beside this file; load it once if the page didn't
-  (function loadPicker() {
-    if (typeof document === 'undefined' || root.FrostingPicker) return;
+  // the colour popover (v1.8.0, picker.js) and the picture reader (v1.9.0, extract.js) live beside this file; load
+  // each once if the page didn't
+  var autoLoaded = {};
+  (function loadBeside() {
+    if (typeof document === 'undefined') return;
     var me = document.currentScript, src = me && me.src;
-    if (!src || !/panel\.js(\?.*)?$/.test(src) || document.querySelector('script[data-fr-picker-auto]')) return;
-    var s = document.createElement('script'); s.src = src.replace(/panel\.js(\?.*)?$/, 'picker.js$1'); s.async = false; s.setAttribute('data-fr-picker-auto', '');
-    (document.head || document.documentElement).appendChild(s);
+    if (!src || !/panel\.js(\?.*)?$/.test(src)) return;
+    [['FrostingPicker', 'picker'], ['FrostingExtract', 'extract']].forEach(function (f) {
+      if (root[f[0]] || document.querySelector('script[data-fr-' + f[1] + '-auto]')) return;
+      var s = document.createElement('script'); s.src = src.replace(/panel\.js(\?.*)?$/, f[1] + '.js$1'); s.async = false; s.setAttribute('data-fr-' + f[1] + '-auto', '');
+      (document.head || document.documentElement).appendChild(s); autoLoaded[f[0]] = true;
+    });
   })();
 
   var TEMPLATE =
@@ -63,11 +68,23 @@
     '  <div hidden><button type="button" data-prev></button><button type="button" data-next></button><strong data-name></strong><span data-scheme></span>' +
     '    <input type="color" data-bg><input type="text" data-bghex><input type="checkbox" data-lock><select data-standard></select><span data-dialwrap></span><div data-fit></div>' +
     '    <button type="button" data-save></button><button type="button" data-publish></button><button type="button" data-reset></button></div>' +
-    '  <h3>Build around a colour ' + tipi('From a client\'s logo or style guide: enter up to three of their colours and say what each one is. Fournée builds every other colour around them and keeps them readable.') + '</h3>' +
+    '  <h3>Build around a colour or picture ' + tipi('From a client\'s logo, website or style guide: drop in a picture or paste their web address, or enter up to three of their colours and say what each one is. Fournée builds every other colour around them and keeps them readable.') + '</h3>' +
     '  <div class="fr-build"><div class="fr-build__pins" data-pins></div>' +
     '    <div class="fr-build__acts"><button type="button" class="fr-chip" data-pinadd>+ Another colour</button><button type="button" class="fr-btn fr-btn--sm" data-build>Build it</button>' +
     '      <button type="button" class="fr-link" data-unbuild hidden>Let go of my background</button></div>' +
+    '    <div class="fr-drop" data-drop hidden tabindex="0" aria-label="Drop or paste a logo, screenshot or image">Drop a logo, screenshot or image here, paste one (Ctrl+V), or ' +
+    '      <button type="button" class="fr-link" data-dropfile>choose a file</button><input type="file" accept="image/*" data-file hidden></div>' +
+    '    <form class="fr-site" data-site hidden><input type="text" inputmode="url" autocomplete="url" spellcheck="false" placeholder="client-website.com" aria-label="The client\'s website address" data-siteurl>' +
+    '      <button type="submit" class="fr-btn fr-btn--ghost fr-btn--sm">Get its colours</button></form>' +
+    '    <div class="fr-found" data-found hidden></div>' +
     '    <p class="fr-muted fr-build__note" data-buildnote aria-live="polite"></p><p class="fr-muted" data-bgnote></p></div>' +
+    '  <section class="fr-vars" data-vars hidden aria-label="Variations">' +
+    '    <h3 data-varstitle>Variations</h3>' +
+    '    <div class="fr-vars__range"><label>Range <input type="range" min="0" max="5" step="1" value="0" data-range></label><output data-rangelabel></output>' +
+    '      <button type="button" class="fr-chip" aria-pressed="false" data-rangepin title="Keep More at this range">Pin</button></div>' +
+    '    <div class="fr-pal__grid" data-vargrid></div>' +
+    '    <div class="fr-build__acts"><button type="button" class="fr-btn fr-btn--sm" data-varmore>More</button>' +
+    '      <button type="button" class="fr-btn fr-btn--ghost fr-btn--sm" data-mono>Greys + one colour</button></div></section>' +
     '  <p class="fr-pal__flash" data-flash role="status"></p>' +
     '  <p class="fr-pal__badge" data-badge hidden></p>' +
     '  <h3>Ready-made looks ' + tipi('Pick one to start from, or roll a random one with 🎲. ← and → step through them; L rolls.') + '</h3><div class="fr-pal__grid" data-grid></div>' +
@@ -76,6 +93,9 @@
     '  <section class="fr-pal__extras" data-extras hidden><h3 data-extrastitle></h3><div data-extrasbody></div></section>' +
     '</div>';
   var PIN_ROLES = [['bg', 'Background'], ['a', 'Accent (brand)'], ['b', 'Button']];
+  // v1.9: the shared fournee-colours Worker (colours-worker/) reads a web address's colours for Build around a picture.
+  // An app can point at its own copy with { siteColours: '<url>' } or turn the address box off with { siteColours: false }.
+  var SITE_COLOURS = 'https://fournee-colours.chromaglow.workers.dev';
 
   /* mount(container, { store, target, prefix, onChange, flash, base, scope, roles, labels, type, steps, extras })
      type: { get() -> fontdant look, set(look) } lets Fit to a standard move type too (the Fournée shell passes the Fontdant tab) */
@@ -89,7 +109,9 @@
     var el = { name: $('[data-name]'), scheme: $('[data-scheme]'), bg: $('[data-bg]'), bgHex: $('[data-bghex]'), lock: $('[data-lock]'), bgNote: $('[data-bgnote]'),
       badge: $('[data-badge]'), grid: $('[data-grid]'), favs: $('[data-favs]'), favsEmpty: $('[data-favsempty]'), swatches: $('[data-swatches]'), flash: $('[data-flash]'), pal: $('.fr-pal'),
       scope: $('[data-scope]'), dial: steps ? null : $('[data-standard]'), dialWrap: $('[data-dialwrap]'), fit: steps ? null : $('[data-fit]'),
-      pins: $('[data-pins]'), buildNote: $('[data-buildnote]'), unbuild: $('[data-unbuild]') };
+      pins: $('[data-pins]'), buildNote: $('[data-buildnote]'), unbuild: $('[data-unbuild]'),
+      drop: $('[data-drop]'), file: $('[data-file]'), site: $('[data-site]'), siteUrl: $('[data-siteurl]'), found: $('[data-found]'),
+      vars: $('[data-vars]'), varsTitle: $('[data-varstitle]'), varGrid: $('[data-vargrid]'), range: $('[data-range]'), rangeLabel: $('[data-rangelabel]'), rangePin: $('[data-rangepin]') };
     var fitting = null;   // { id, original: { draft, type }, fitted: { draft, type }, changes, left, showing: 'after' | 'before' }
     var state = { theme: {}, draft: {}, favorites: [] }, list = [], current = null, more = {};
     // opts.roles: show only these roles' pickers (a card that uses six roles); opts.labels: { role: 'what it paints here' }
@@ -178,9 +200,10 @@
       }).join('');
       markPointed();
     }
-    function card(item, i, isFav) {
-      var c = item.colors, on = current && current.kind === (isFav ? 'fav' : 'preset') && current.i === i;
-      return '<button type="button" class="fr-pal__card" aria-pressed="' + on + '" data-' + (isFav ? 'favpick' : 'pick') + '="' + i + '" style="background:' + c.bg + ';color:' + c.text + ';border-color:' + c.border + '">' +
+    function card(item, i, isFav, kind) {
+      var c = item.colors, k = kind || (isFav ? 'fav' : 'preset'), on = current && current.kind === k && current.i === i;
+      var attr = kind ? kind + 'pick' : isFav ? 'favpick' : 'pick';
+      return '<button type="button" class="fr-pal__card" aria-pressed="' + on + '" data-' + attr + '="' + i + '" style="background:' + c.bg + ';color:' + c.text + ';border-color:' + c.border + '">' +
         '<b>' + esc(item.name) + '</b><small>' + esc(item.scheme || 'Saved') + '</small>' +
         '<span class="fr-pal__chips"><span class="fr-pal__pill" style="background:' + c.button + ';color:' + c['button-text'] + '">Button</span>' +
         '<span class="fr-pal__dot" style="background:' + c.accent + '"></span><span class="fr-pal__dot" style="background:' + c.ok + '"></span><span class="fr-pal__dot" style="background:' + c.warn + '"></span><span class="fr-pal__dot" style="background:' + c.bad + '"></span></span></button>';
@@ -203,7 +226,9 @@
         (on ? esc(current.name) + ' · roll again' : 'A random look' + (lockBg() ? ' around your background' : '')) + '</small></button>';
     }
     function paint() {
-      el.grid.innerHTML = (steps ? luckyCard() : '') + list.map(function (it, i) { return card(it, i, false); }).join('');
+      el.grid.innerHTML = (steps ? luckyCard() : '') + list.map(function (it, i) {
+        return varsOn ? '<div class="fr-pal__favwrap">' + card(it, i, false) + '<button type="button" class="fr-pal__like" data-like="' + i + '" aria-label="More like ' + esc(it.name) + '">More like this</button></div>' : card(it, i, false);
+      }).join('');
       el.favs.innerHTML = state.favorites.map(function (f, i) {
         return '<div class="fr-pal__favwrap">' + card({ name: f.name, scheme: 'Saved', colors: f.colors }, i, true) + '<button type="button" class="fr-pal__del" aria-label="Delete ' + esc(f.name) + '" data-del="' + i + '">×</button></div>';
       }).join('');
@@ -332,7 +357,19 @@
       else if (t.hasAttribute('data-pick')) { var i = +t.getAttribute('data-pick'); wear(Object.assign({ kind: 'preset', i: i }, list[i])); }
       else if (t.hasAttribute('data-pinadd')) { pins.push({ hex: state.draft.button || '#336699', role: pins.some(function (q) { return q.role === 'b'; }) ? 'bg' : 'b' }); paintPins(); }
       else if ((a = t.getAttribute('data-pindel'))) { pins.splice(+a, 1); if (!pins.length) pins.push({ hex: state.draft.accent, role: 'a' }); paintPins(); }
-      else if (t.hasAttribute('data-build')) build();
+      else if (t.hasAttribute('data-build')) { if (!found.length) source = null; build(); }
+      else if (t.hasAttribute('data-dropfile')) el.file.click();
+      else if ((a = t.getAttribute('data-foundi')) != null) {
+        var q = found[+a], at = pins.map(function (p) { return p.hex; }).indexOf(q.hex);
+        if (at >= 0 && pins.length > 1) pins.splice(at, 1);
+        else if (at < 0) { if (pins.length >= 3) pins.pop(); pins.push({ hex: q.hex, role: pins.some(function (p) { return p.role === 'a'; }) ? (pins.some(function (p) { return p.role === 'b'; }) ? 'bg' : 'b') : 'a' }); }
+        paintPins(); paintFound();
+      }
+      else if ((a = t.getAttribute('data-like')) != null) likeThis(list[+a]);
+      else if ((a = t.getAttribute('data-varpick')) != null) { var v = vars.items[+a]; wear({ kind: 'var', i: +a, name: v.name, scheme: v.scheme, colors: v.colors }); paintVars(); }
+      else if (t.hasAttribute('data-varmore')) { if (!pinned && range < 5) range++; rollVars(); }
+      else if (t.hasAttribute('data-rangepin')) { pinned = !pinned; paintVars(); }
+      else if (t.hasAttribute('data-mono')) mono();
       else if (t.hasAttribute('data-unbuild')) { el.lock.checked = false; el.unbuild.hidden = true; el.buildNote.textContent = ''; rebuild(); }
       else if (t.hasAttribute('data-favpick')) { var j = +t.getAttribute('data-favpick'), fv = state.favorites[j]; wear({ kind: 'fav', i: j, name: fv.name, scheme: 'Saved', colors: fv.colors }); }
       else if (t.hasAttribute('data-del')) { var k = +t.getAttribute('data-del'), favs = state.favorites.slice(), gone = favs.splice(k, 1)[0]; if (current && current.kind === 'fav') current = null; saveFavs(favs, 'Deleted "' + gone.name + '".'); }
@@ -405,11 +442,123 @@
         if (by[r[0]] && colors[r[1]] !== by[r[0]]) notes.push(r[2] + ' ' + by[r[0]] + ' → ' + colors[r[1]] + ' so it stays readable (same hue)');
       });
       wear({ kind: 'built', name: 'Built around your colours', scheme: 'Built', colors: colors });
+      showVars({ spec: { bg: by.bg, a: by.a || by.b, b: by.b || by.a }, label: source ? source.label : 'your colours', from: source ? source.from : 'colours', first: { name: 'As built', scheme: 'Built', colors: colors } });
       el.unbuild.hidden = !by.bg;
       el.buildNote.textContent = (notes.length ? 'Adjusted: ' + notes.join('; ') + '. ' : 'Your colours are used exactly. ') +
         'Every other colour is fitted around them' + (by.bg ? '; ready-made looks and 🎲 now follow your background.' : '.');
       badge();
     }
+    /* ── v1.9: start from a picture or a web address, then variations (Range, More, Greys + one colour) ── */
+    var siteBase = opts.siteColours === false ? null : (opts.siteColours || SITE_COLOURS);
+    var varsOn = !!(steps && G.variations), source = null, found = [];
+    var vars = null, range = 0, pinned = false, monoAt = 0;
+    var RANGES = ['Just these colours', 'Close', 'Wider', 'Opposite', 'Three-way', 'Far out'];
+    function chroma(hex) { return F && F.oklch ? F.oklch(hex)[1] : 0; }
+    function near(a, b) { if (!F || !F.oklab) return a === b; var p = F.oklab(a), q = F.oklab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.04; }
+    // found colours → up to three pins: the background guess (if any), then the most colourful as accent and button
+    function usePins(list) {
+      var bg = list.filter(function (q) { return q.guess === 'bg'; })[0];
+      var rest = list.filter(function (q) { return q !== bg; }).sort(function (x, y) { return chroma(y.hex) - chroma(x.hex); });
+      pins = [];
+      if (rest[0]) pins.push({ hex: rest[0].hex, role: 'a' });
+      if (rest[1]) pins.push({ hex: rest[1].hex, role: 'b' });
+      if (bg) pins.push({ hex: bg.hex, role: 'bg' });
+      if (!pins.length && list[0]) pins.push({ hex: list[0].hex, role: 'a' });
+      paintPins();
+    }
+    function paintFound() {
+      if (!el.found) return;
+      el.found.hidden = !found.length;
+      el.found.innerHTML = found.length ? '<span class="fr-muted">Found in ' + esc(source.label) + ':</span> ' + found.map(function (q, i) {
+        var on = pins.some(function (p) { return p.hex === q.hex; });
+        return '<button type="button" class="fr-found__sw" aria-pressed="' + on + '" data-foundi="' + i + '" title="' + esc(q.hex) + (q.share != null ? ' · ' + Math.round(q.share * 100) + '%' : '') + '"><span style="background:' + esc(q.hex) + '"></span>' + esc(q.hex) + '</button>';
+      }).join('') + ' <span class="fr-muted">Click one to use it or put it back.</span>' : '';
+    }
+    function gotColours(list, label, from) {
+      var clean = [];
+      list.forEach(function (q) { if (q && C.HEX.test(q.hex || '') && !clean.some(function (c) { return near(c.hex, q.hex.toUpperCase()); })) clean.push({ hex: q.hex.toUpperCase(), share: q.share, guess: q.guess }); });
+      if (!clean.length) { flash('No clear colours found in ' + label + '. Try another picture, or enter the colours yourself.', true); return; }
+      found = clean.slice(0, 8); source = { label: label, from: from };
+      usePins(found); paintFound(); build();
+      el.buildNote.textContent = 'Built from ' + label + '. ' + el.buildNote.textContent;
+    }
+    function readPicture(blob, label) {
+      var X = root.FrostingExtract;
+      if (!X) { flash('The picture reader (extract.js) isn\'t loaded on this page.', true); return; }
+      flash('Reading ' + label + '…');
+      X.fromImage(blob, { max: 5 }).then(function (list) { gotColours(list, label, 'picture'); }).catch(function (err) { flash(err && err.message || 'Couldn\'t read that picture.', true); });
+    }
+    function readSite(addr) {
+      var base = String(siteBase).replace(/\/+$/, ''), url = addr.trim();
+      if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+      var name; try { name = new URL(url).hostname; } catch (err) { flash('That doesn\'t look like a web address.', true); return; }
+      flash('Fetching ' + name + '…');
+      fetch(base + '/colours?url=' + encodeURIComponent(url)).then(function (r) { return r.json().then(function (j) { if (!r.ok || j.error) throw new Error(j.error && j.error.message || ('Couldn\'t read ' + name + '.')); return j.data; }); })
+        .then(function (d) {
+          var css = (d.colours || []).map(function (q) { return { hex: q.hex, share: q.share }; });
+          var X = root.FrostingExtract;
+          if (!d.logo || !X) return css;
+          return fetch(base + '/image?url=' + encodeURIComponent(d.logo)).then(function (r) { if (!r.ok) throw new Error('no logo'); return r.blob(); })
+            .then(function (b) { return X.fromImage(b, { max: 5 }); }).then(function (logo) { return logo.concat(css); }).catch(function () { return css; });
+        })
+        .then(function (list) { gotColours(list, name, 'site'); })
+        .catch(function (err) { flash(err.message + ' A screenshot of it works too: Win+Shift+S, then Ctrl+V here.', true); });
+    }
+    function rollVars() {
+      var seed = Math.floor(Math.random() * 4294967296), n = vars.first ? 5 : 6, got = [];
+      try { got = G.variations(vars.spec, { range: range, seed: seed, count: n }) || []; } catch (err) { got = []; }
+      vars.items = (vars.first ? [vars.first] : []).concat(got.map(function (v) { return { name: vars.short + ' · ' + v.name, scheme: v.scheme || RANGES[range], colors: v.colors }; }));
+      paintVars();
+    }
+    function paintVars() {
+      if (!el.vars || !vars) return;
+      el.vars.hidden = false;
+      el.varsTitle.textContent = 'Variations of ' + vars.label;
+      el.range.value = String(range); el.rangeLabel.textContent = RANGES[range];
+      el.rangePin.setAttribute('aria-pressed', String(pinned));
+      el.varGrid.innerHTML = vars.items.map(function (it, i) { return card(it, i, false, 'var'); }).join('');
+    }
+    function showVars(v) {
+      if (!varsOn) return;
+      vars = { spec: v.spec, label: v.label, short: v.label.replace(/^your /, '').replace(/\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i, ''), from: v.from, first: v.first || null, items: [] };
+      monoAt = 0; rollVars();
+    }
+    function likeThis(item) {
+      var c = item.colors;
+      showVars({ spec: { bg: c.bg, a: c.accent, b: c.button }, label: item.name, from: 'look' });
+      if (el.vars.scrollIntoView) el.vars.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    function mono() {
+      if (!G.monoPlus) return;
+      var hexes = pins.map(function (p) { return p.hex; }).filter(function (h) { return C.HEX.test(h); });
+      if (!hexes.length || !vars || vars.from === 'look') hexes = [state.draft.accent];
+      var hex = hexes[monoAt % hexes.length]; monoAt++;
+      wear({ kind: 'mono', name: 'Greys + ' + hex, scheme: 'Greys + one colour', colors: G.monoPlus(state.draft, hex) });
+    }
+    if (steps && el.drop && (root.FrostingExtract || autoLoaded.FrostingExtract)) {
+      el.drop.hidden = false;
+      el.drop.addEventListener('dragover', function (e) { e.preventDefault(); el.drop.classList.add('is-over'); });
+      el.drop.addEventListener('dragleave', function () { el.drop.classList.remove('is-over'); });
+      el.drop.addEventListener('drop', function (e) {
+        e.preventDefault(); el.drop.classList.remove('is-over');
+        var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) readPicture(f, f.name || 'your picture'); else flash('Drop an image file (PNG, JPG, SVG or WebP).', true);
+      });
+      el.file.addEventListener('change', function () { var f = el.file.files && el.file.files[0]; if (f) readPicture(f, f.name || 'your picture'); el.file.value = ''; });
+      container.addEventListener('paste', function (e) {
+        if (e.target && e.target.closest && e.target.closest('input, textarea, select')) return;
+        var items = (e.clipboardData && e.clipboardData.items) || [];
+        for (var i = 0; i < items.length; i++) if (items[i].type && items[i].type.indexOf('image/') === 0) { e.preventDefault(); readPicture(items[i].getAsFile(), 'your pasted picture'); return; }
+      });
+    }
+    if (steps && siteBase && el.site) {
+      el.site.hidden = false;
+      el.site.addEventListener('submit', function (e) { e.preventDefault(); if (el.siteUrl.value.trim()) readSite(el.siteUrl.value); });
+    }
+    if (varsOn && el.range) {
+      el.range.addEventListener('input', function () { range = +el.range.value; if (vars) rollVars(); });
+    }
+
     container.addEventListener('input', function (e) {
       var t = e.target, i = t.getAttribute('data-pinc'), j = t.getAttribute('data-pinx');
       if (i != null) { pins[+i].hex = t.value.toUpperCase(); var x = $('[data-pinx="' + i + '"]'); if (x) x.value = pins[+i].hex; }
