@@ -148,3 +148,8 @@
 .fr-pal__like { position: absolute; left: 6px; bottom: -10px; padding: 2px 8px; border: 1px solid var(--fr-border); border-radius: 999px; background: var(--fr-surface); color: var(--fr-text); font-size: 12px; cursor: pointer; opacity: 0; transition: opacity .12s; }
 .fr-pal__favwrap:hover .fr-pal__like, .fr-pal__like:focus-visible { opacity: 1; }
 @media (hover: none) { .fr-pal__like { opacity: 1; } }
+/* rename a saved palette (v1.9.1): the card turns into a small form in place */
+.fr-pal__renform { display: grid; gap: 6px; padding: 8px; border: 1px solid var(--fr-accent); border-radius: 8px; background: var(--fr-surface); color: var(--fr-text); font-size: 13px; }
+.fr-pal__renform label { display: grid; gap: 4px; }
+.fr-pal__renform input { box-sizing: border-box; width: 100%; min-width: 0; padding: 4px 6px; border: 1px solid var(--fr-border-strong, var(--fr-border)); border-radius: 6px; background: var(--fr-bg); color: var(--fr-text); font: inherit; }
+.fr-pal__favwrap .fr-pal__like[data-ren] { left: auto; right: 6px; }

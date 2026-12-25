@@ -144,6 +144,8 @@
       if (!names.length) return clear();
       showLabel(names, e.x, e.y); highlight(names);
     }
+    // a left press starts hold-to-compare or a drag: the label goes at once, not on the next move
+    function onDown(e) { if (e.button === 0 && label && label.parentNode) clear(); }
     function onMove(e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
       if (e.buttons) { if (label && label.parentNode) clear(); return; }   // a button held down: hold to compare, a drag
@@ -221,6 +223,7 @@
     function onBlur() { pending = null; clear(); }
 
     document.addEventListener('pointermove', onMove, true);
+    document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('mouseout', onOut, true);
     document.addEventListener('contextmenu', onMenu, true);
     window.addEventListener('keydown', onKey, true);
@@ -236,6 +239,7 @@
         if (frame) cancelAnimationFrame(frame);
         clear(); closeMenu(false); label = null;
         document.removeEventListener('pointermove', onMove, true);
+        document.removeEventListener('pointerdown', onDown, true);
         document.removeEventListener('mouseout', onOut, true);
         document.removeEventListener('contextmenu', onMenu, true);
         window.removeEventListener('keydown', onKey, true);

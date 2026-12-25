@@ -1,2 +1,2 @@
-fournee 1.9.0 commit 13a7df7 (full: 13a7df787ad1fbca925cfbadef1eea87a136d02c)
+fournee 1.9.0 commit a4f676c (full: a4f676c5bf7070c9e3feb613c9f61389b2332e20)
 copied unmodified from C:/dev/GitHub/fournee by scripts/vendor_admin.mjs: frosting/dist/frosting.css, fontdant/dist/fontdant.css, fontdant/dist/fontdant-fonts.css, the font files already shipped here (fontdant/fonts/{inter,jetbrains-mono}), LICENSE and NOTICE

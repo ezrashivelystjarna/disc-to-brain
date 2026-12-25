@@ -113,7 +113,7 @@
       drop: $('[data-drop]'), file: $('[data-file]'), site: $('[data-site]'), siteUrl: $('[data-siteurl]'), found: $('[data-found]'),
       vars: $('[data-vars]'), varsTitle: $('[data-varstitle]'), varGrid: $('[data-vargrid]'), range: $('[data-range]'), rangeLabel: $('[data-rangelabel]'), rangePin: $('[data-rangepin]') };
     var fitting = null;   // { id, original: { draft, type }, fitted: { draft, type }, changes, left, showing: 'after' | 'before' }
-    var state = { theme: {}, draft: {}, favorites: [] }, list = [], current = null, more = {};
+    var state = { theme: {}, draft: {}, favorites: [] }, list = [], current = null, more = {}, renaming = -1;
     // opts.roles: show only these roles' pickers (a card that uses six roles); opts.labels: { role: 'what it paints here' }
     var allRoles = G.roles(), roleNames = allRoles.map(function (r) { return r.name; });
     // calculated roles (v1.3.0): follow the base roles through complete(); editing one records an override
@@ -230,8 +230,12 @@
         return varsOn ? '<div class="fr-pal__favwrap">' + card(it, i, false) + '<button type="button" class="fr-pal__like" data-like="' + i + '" aria-label="More like ' + esc(it.name) + '">More like this</button></div>' : card(it, i, false);
       }).join('');
       el.favs.innerHTML = state.favorites.map(function (f, i) {
-        return '<div class="fr-pal__favwrap">' + card({ name: f.name, scheme: 'Saved', colors: f.colors }, i, true) + '<button type="button" class="fr-pal__del" aria-label="Delete ' + esc(f.name) + '" data-del="' + i + '">×</button></div>';
+        if (i === renaming) return '<form class="fr-pal__renform" data-renform="' + i + '"><label>Name <input type="text" maxlength="60" data-renname value="' + esc(f.name) + '"></label>' +
+          '<span class="fr-build__acts"><button type="submit" class="fr-btn fr-btn--sm">Save name</button><button type="button" class="fr-btn fr-btn--ghost fr-btn--sm" data-rencancel>Cancel</button></span></form>';
+        return '<div class="fr-pal__favwrap">' + card({ name: f.name, scheme: 'Saved', colors: f.colors }, i, true) + '<button type="button" class="fr-pal__del" aria-label="Delete ' + esc(f.name) + '" data-del="' + i + '">×</button>' +
+          '<button type="button" class="fr-pal__like" data-ren="' + i + '" aria-label="Rename ' + esc(f.name) + '">Rename</button></div>';
       }).join('');
+      var rn = el.favs.querySelector('[data-renname]'); if (rn && !rn.dataset.focused) { rn.dataset.focused = '1'; rn.focus(); rn.select(); }
       el.favsEmpty.hidden = state.favorites.length > 0;
       el.name.textContent = current ? current.name : 'Your current colours';
       el.scheme.textContent = current ? (current.kind === 'preset' ? current.scheme + ' · ' + (current.i + 1) + ' of ' + list.length : current.scheme || '') : '';
@@ -372,6 +376,8 @@
       else if (t.hasAttribute('data-mono')) mono();
       else if (t.hasAttribute('data-unbuild')) { el.lock.checked = false; el.unbuild.hidden = true; el.buildNote.textContent = ''; rebuild(); }
       else if (t.hasAttribute('data-favpick')) { var j = +t.getAttribute('data-favpick'), fv = state.favorites[j]; wear({ kind: 'fav', i: j, name: fv.name, scheme: 'Saved', colors: fv.colors }); }
+      else if ((a = t.getAttribute('data-ren')) != null) { renaming = +a; paint(); }
+      else if (t.hasAttribute('data-rencancel')) { renaming = -1; paint(); }
       else if (t.hasAttribute('data-del')) { var k = +t.getAttribute('data-del'), favs = state.favorites.slice(), gone = favs.splice(k, 1)[0]; if (current && current.kind === 'fav') current = null; saveFavs(favs, 'Deleted "' + gone.name + '".'); }
       else if (t.hasAttribute('data-fitrun')) runFit(state.draft.standard);
       else if ((a = t.getAttribute('data-fitshow'))) { if (fitting) showLook(a); }
@@ -532,8 +538,21 @@
       if (!G.monoPlus) return;
       var hexes = pins.map(function (p) { return p.hex; }).filter(function (h) { return C.HEX.test(h); });
       if (!hexes.length || !vars || vars.from === 'look') hexes = [state.draft.accent];
-      var hex = hexes[monoAt % hexes.length]; monoAt++;
-      wear({ kind: 'mono', name: 'Greys + ' + hex, scheme: 'Greys + one colour', colors: G.monoPlus(state.draft, hex) });
+      // a built look's backgrounds are often greys already, so the result can match what is showing: try the next
+      // colour, and say so when none of them changes anything (a silent click reads as a broken button)
+      var hex, colors, same = true;
+      for (var n = 0; n < hexes.length && same; n++) { hex = hexes[monoAt % hexes.length]; monoAt++; colors = G.monoPlus(state.draft, hex); same = sameLook(colors, state.draft); }
+      if (same) { flash('This look is already greys plus ' + hex + '. Add or pick another colour above to try a different one.'); return; }
+      var item = { name: 'Greys + ' + hex, scheme: 'Greys + one colour', colors: colors };
+      if (vars) {   // it joins the Variations as its own card, so the click shows a result you can come back to
+        vars.items = vars.items.filter(function (it) { return it.scheme !== 'Greys + one colour'; });
+        vars.items.unshift(item);
+        wear({ kind: 'var', i: 0, name: item.name, scheme: item.scheme, colors: colors }); paintVars();
+      } else wear(Object.assign({ kind: 'mono' }, item));
+      flash('Greys + ' + hex + ': backgrounds, text and borders are greys now; only the accent and button keep the colour.');
+    }
+    function sameLook(a, b) {
+      return Object.keys(a).every(function (k) { return typeof a[k] !== 'string' || !C.HEX.test(a[k]) || String(b[k] || '').toUpperCase() === a[k].toUpperCase(); });
     }
     if (steps && el.drop && (root.FrostingExtract || autoLoaded.FrostingExtract)) {
       el.drop.hidden = false;
@@ -564,6 +583,20 @@
       if (i != null) { pins[+i].hex = t.value.toUpperCase(); var x = $('[data-pinx="' + i + '"]'); if (x) x.value = pins[+i].hex; }
       else if (j != null && C.HEX.test(t.value.trim())) { pins[+j].hex = t.value.trim().toUpperCase(); var c = $('[data-pinc="' + j + '"]'); if (c) c.value = pins[+j].hex; }
     });
+    function rename(i, name) {
+      name = String(name || '').replace(/\s+/g, ' ').trim(); renaming = -1;
+      var favs = state.favorites.slice(), was = favs[i] && favs[i].name;
+      if (!favs[i] || !name || name === was) { paint(); return; }
+      if (favs.some(function (f, j) { return j !== i && f.name === name; })) { paint(); flash('There\'s already a saved palette called "' + name + '". Pick another name.', true); return; }
+      favs[i] = Object.assign({}, favs[i], { name: name });
+      if (current && current.kind === 'fav' && current.i === i) current.name = name;
+      saveFavs(favs, 'Renamed "' + was + '" to "' + name + '".');
+    }
+    container.addEventListener('submit', function (e) {
+      var f = e.target.closest && e.target.closest('[data-renform]'); if (!f) return;
+      e.preventDefault(); rename(+f.getAttribute('data-renform'), f.querySelector('[data-renname]').value);
+    });
+    container.addEventListener('keydown', function (e) { if (e.key === 'Escape' && e.target.matches && e.target.matches('[data-renname]')) { e.preventDefault(); e.stopPropagation(); renaming = -1; paint(); } });
     container.addEventListener('change', function (e) { var r = e.target.getAttribute('data-pinr'); if (r != null) pins[+r].role = e.target.value; });
     if (steps && opts.extras && opts.extras.mount) {
       var ex = $('[data-extras]'); ex.hidden = false; $('[data-extrastitle]').textContent = opts.extras.title || 'More';
@@ -628,11 +661,21 @@
         var i = sw.querySelector('[data-k]'); sw.classList.toggle('is-pointed', !!i && pointed.indexOf(i.getAttribute('data-k')) >= 0);
       });
     }
+    // the row is marked at once, but the panel scrolls to it only once the pointer has rested on one thing for a moment:
+    // passing over the page on the way to the drawer's own buttons (Esc, the step tabs) must not move the drawer
+    var HOVER_SCROLL_MS = 700, scrollWait = null;
     function highlight(names) {
       pointed = names == null ? [] : [].concat(names).filter(function (n) { return typeof n === 'string'; });
       markPointed();
+      clearTimeout(scrollWait); scrollWait = null;
       var first = pointed.map(swatchInput).filter(Boolean)[0];
-      if (first && first.closest('.fr-sw').scrollIntoView) first.closest('.fr-sw').scrollIntoView({ block: 'nearest' });
+      if (!first) return;
+      var want = pointed.join(' ');
+      scrollWait = setTimeout(function () {
+        scrollWait = null;
+        if (pointed.join(' ') !== want) return;
+        var sw = first.closest('.fr-sw'); if (sw && sw.scrollIntoView) sw.scrollIntoView({ block: 'nearest' });
+      }, HOVER_SCROLL_MS);
     }
     function rolesShown() { return roles.map(function (r) { return { name: r.name, label: r.label, hex: state.draft[r.name] }; }); }
 
