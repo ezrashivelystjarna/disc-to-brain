@@ -51,3 +51,21 @@ This writes `labels.nii.gz` (on the same grid as the T1 from the disc) and `repo
 - Test scan: OpenNeuro ds000030, CC0 (see testdata/SOURCE.md).
 
 Found a problem? [Open an issue](https://github.com/ezrashivelystjarna/disc-to-brain/issues).
+
+## Updating Fournee
+
+This app carries a copy of Fournee (colour, type and the settings panel) in `page/vendor/`, `walkthrough/vendor/`, `walkthrough-admin/vendor/`. Never edit those files: change Fournee, then update.
+
+- **Update:** `node scripts/vendor_admin.mjs` (named in `fournee.json`).
+- **Test after updating:** `npm --prefix page ci --no-audit --no-fund && python -m pytest tests -q`.
+- **Easiest:** from the Fournee checkout run `node scripts/upgrade-apps.mjs` and pick this app. It updates on a new branch in a temp worktree, runs the tests and commits; it never pushes.
+
+Keep these true, or the next upgrade breaks (they all broke once on 2026-12-24):
+
+1. The update script reads Fournee from `FOURNEE_DIR` first, and only falls back to the `fournee` folder beside this repo.
+2. Updating leaves `FOURNEE_VERSION` (or `FOURNEE-VERSION.txt`) and `panel-files.json` in place. A build step that empties the panel folder must copy the panel in again.
+3. The test command passes in a fresh checkout after installing dependencies; it builds anything else it needs itself.
+4. If you change the build or test scripts, update the commands above and in `fournee.json`.
+
+Full rules: `docs/app-reference.md` in the Fournee repo.
+
