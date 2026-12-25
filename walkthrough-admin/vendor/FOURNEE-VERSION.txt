@@ -1,2 +1,2 @@
-fournee 1.9.0 commit a4f676c (full: a4f676c5bf7070c9e3feb613c9f61389b2332e20)
+fournee 1.9.1 commit d9488c4 (full: d9488c4e6b4193fa38eb7a17beca06bbb13aee1b)
 copied unmodified from C:/dev/GitHub/fournee: the four-step panel by Fournee's delivery/scripts/vendor-panel.mjs into panel/ (its list in panel/panel-files.json, version in panel/FOURNEE_VERSION), and the whole font library fontdant/fonts with each licence

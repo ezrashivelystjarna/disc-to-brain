@@ -7,7 +7,7 @@
    opts (all optional): off, current (compare as this version), fetch, storage, now (ms), maxAge (ms, default a day), api (URL). */
 (function (root) {
   'use strict';
-  var VERSION = '1.9.0';
+  var VERSION = '1.9.1';
   var API = 'https://api.github.com/repos/fournee/fournee/releases/latest';
   var KEY = 'fournee.update', OFF = 'fournee.update.off', DAY = 24 * 60 * 60 * 1000;
 

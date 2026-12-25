@@ -276,12 +276,15 @@
   }
 
   /* ── Greys + one colour ──
-     monoPlus(lookOrColors, hex) → colors: every role a grey faintly tinted toward hex's hue (OKLCH chroma ≤ 0.012;
-     none when hex is itself a grey), lightness kept so the look stays light or dark; only the accent family
-     (accent, accent-text and its hover and tint text, the accent tints, which the focus ring follows), button and
-     button-hover keep hex, fitted to stay readable. Every contract passes. */
-  // the one colour, plus status (ok, warn, bad) and the series and tag colours, which carry meaning by their hue
-  function keepsColour(name) { return name === 'button' || name === 'button-hover' || name === 'accent' || /^accent-/.test(name) || /^(ok|warn|bad)(-|$)/.test(name) || /^(series|tag)-/.test(name); }
+     monoPlus(lookOrColors, hex) → colors: a mostly grey look that carries one colour. The accent family (accent,
+     accent-text and its hover and tint text, the accent tints, which the focus ring follows), button and button-hover
+     keep hex. Status (ok, warn, bad) keeps its green, amber and red but muted (OKLCH chroma ≤ 0.07), so it still
+     means something without competing. Tags and series are greys told apart by lightness steps, each still a 3:1
+     shape. Everything else is a grey faintly tinted toward hex's hue (chroma ≤ 0.012; none when hex is a grey),
+     lightness kept so the look stays light or dark. Every contract passes. */
+  var STATUS = ['ok', 'warn', 'bad'], STATUS_C = 0.07;
+  var stepped = function (name) { return /^(tag|series)-\d+$/.test(name); };
+  function keepsColour(name) { return name === 'button' || name === 'button-hover' || name === 'accent' || /^accent-/.test(name); }
   function monoPlus(look, one) {
     var src = (look && look.colors) || look || {}, H = lch().oklch(one), tint = H[1] < 0.02 ? 0 : 0.006;
     var tone = function (h) { return lch().inGamut([lch().oklch(h)[0], tint, H[2]]); };
@@ -291,15 +294,31 @@
       return C.contracts().filter(function (c) { return c.role === name && theme[c.against]; }).map(function (c) { return [theme[c.against], c.min]; });
     };
     list.forEach(function (r) { if (r.calc) calc[r.name] = true; });
-    var grey = list.filter(function (r) { return !calc[r.name] && !keepsColour(r.name) && r.name !== 'bg' && theme[r.name]; });
+    var grey = list.filter(function (r) { return !calc[r.name] && !keepsColour(r.name) && STATUS.indexOf(r.name) < 0 && !stepped(r.name) && r.name !== 'bg' && theme[r.name]; });
     grey.forEach(function (r) { theme[r.name] = tone(theme[r.name]); });
     for (var pass = 0; pass < 2; pass++) grey.forEach(function (r) {
       var rules = rulesFor(r.name), o = lch().oklch(theme[r.name]);
       if (rules.length) theme[r.name] = fitLch([o[0], tint, H[2]], rules);
     });
-    // status, series and tags keep their hues, fitted to read on the new greys
-    list.filter(function (r) { return !calc[r.name] && /^(ok|warn|bad|series-|tag-)/.test(r.name) && C.HEX.test(theme[r.name] || ''); }).forEach(function (r) {
-      var rules = rulesFor(r.name); if (rules.length) { var f = fit(theme[r.name], rules); if (f) theme[r.name] = f; }
+    STATUS.forEach(function (n) { var o = lch().oklch(theme[n]); theme[n] = fitLch([o[0], Math.min(o[1], STATUS_C), o[2]], rulesFor(n)); });
+    // tags and series: greys spread over the lightness band where they still pass, on the side away from bg;
+    // tags interleaved (1 nearest bg, 2 halfway out …) so neighbours differ most
+    ['tag', 'series'].forEach(function (group) {
+      var names = list.map(function (r) { return r.name; }).filter(function (n) { return n.indexOf(group + '-') === 0 && stepped(n) && theme[n]; });
+      if (!names.length) return;
+      var rules = rulesFor(names[0]), bgL = lch().oklch(bg)[0], dark = isDark(bg), band = [];
+      for (var l = 0; l <= 1.0001; l += 0.005) {
+        if (dark ? l <= bgL : l >= bgL) continue;
+        var c = lch().inGamut([l, tint, H[2]]);
+        if (rules.every(function (r) { return contrast(c, r[0]) >= r[1]; })) band.push(l);
+      }
+      if (!band.length) return;
+      // from the end nearest bg (still 3:1) up to 0.4 beyond it, short of the far extreme where text lives
+      var near = dark ? Math.min.apply(null, band) : Math.max.apply(null, band), far = dark ? Math.max.apply(null, band) : Math.min.apply(null, band);
+      var reach = Math.min(0.4, Math.abs(far - near) * 0.85), n = names.length;
+      var steps = names.map(function (_, i) { return near + (dark ? 1 : -1) * reach * (n === 1 ? 0 : i / (n - 1)); });
+      var order = group === 'tag' ? names.map(function (_, i) { return i % 2 ? Math.floor(n / 2) + (i - 1) / 2 : i / 2; }) : names.map(function (_, i) { return i; });
+      names.forEach(function (nm, i) { theme[nm] = fitLch([steps[order[i]], tint, H[2]], rulesFor(nm)); });
     });
     // button text sits on the one colour: the grey ink that reads best on it, then the button fitted to that ink
     var bt = fitLch([isDark(theme.button) ? 0.97 : 0.18, tint, H[2]], [[theme.button, 4.5]]);
